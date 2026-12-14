@@ -10,12 +10,15 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
 import vueDevTools from 'vite-plugin-vue-devtools'
+import { syncAdminManifest } from './scripts/i18n-manifest'
 
 const require = createRequire(import.meta.url)
 const fs = require('node:fs')
 const archiver = require('archiver')
 
 interface ThemeManifest {
+  name: Record<string, string>
+  description: Record<string, string>
   preview?: unknown
   version?: unknown
 }
@@ -67,15 +70,23 @@ function getCommitHash(): string {
  * └── dist/
  */
 function komariThemeZip(): Plugin {
+  let legacy = false
   return {
     name: 'komari-theme-zip',
     apply: 'build',
+    configResolved(config) {
+      legacy = config.mode === 'legacy'
+      syncAdminManifest(themeJsonPath, true)
+    },
     closeBundle: async () => {
       const commitHash = getCommitHash()
       const zipFileName = `komari-theme-Glassmorphism-build-${commitHash}.zip`
       const distDir = resolve(__dirname, 'dist')
       const previewPath = resolve(__dirname, 'docs/preview.png')
-      const outputPath = resolve(__dirname, zipFileName)
+      const outputDir = legacy ? resolve(__dirname, 'legacy') : __dirname
+      if (legacy)
+        fs.mkdirSync(outputDir, { recursive: true })
+      const outputPath = resolve(outputDir, zipFileName)
       const themeManifest = readThemeManifest()
       const manifestPreviewName = typeof themeManifest.preview === 'string' && themeManifest.preview.trim()
         ? themeManifest.preview.trim()
@@ -103,7 +114,14 @@ function komariThemeZip(): Plugin {
 
         archive.pipe(output)
 
-        archive.file(themeJsonPath, { name: 'komari-theme.json' })
+        if (legacy) {
+          // Komari 1.2.x decodes the two top-level display fields as strings.
+          const metadata = { ...themeManifest, name: themeManifest.name.en, description: themeManifest.description.en }
+          archive.append(`${JSON.stringify(metadata, null, 2)}\n`, { name: 'komari-theme.json' })
+        }
+        else {
+          archive.file(themeJsonPath, { name: 'komari-theme.json' })
+        }
 
         if (existsSync(previewPath)) {
           archive.file(previewPath, { name: 'preview.png' })

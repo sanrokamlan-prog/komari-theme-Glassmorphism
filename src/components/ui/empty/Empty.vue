@@ -34,7 +34,7 @@ const props = defineProps<Props>()
       <path d="M3 14h18M8 18h.01M12 18h.01M16 18h.01" />
     </svg>
     <slot>
-      <span class="text-sm">{{ description ?? t('暂无数据') }}</span>
+      <span class="text-sm">{{ description ?? t('common.emptyData') }}</span>
     </slot>
     <slot name="extra" />
   </div>

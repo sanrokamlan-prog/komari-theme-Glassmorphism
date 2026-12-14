@@ -48,7 +48,7 @@ onUnmounted(() => {
     <button
       v-show="show"
       class="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-[60] flex size-9 items-center justify-center rounded-full border bg-background/80 text-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-accent md:bottom-[calc(2rem+env(safe-area-inset-bottom))] md:right-[max(2rem,env(safe-area-inset-right))] md:size-10"
-      :aria-label="t('返回顶部')"
+      :aria-label="t('home.backToTop')"
       @click="scrollToTop"
     >
       <Icon icon="tabler:arrow-up" :width="18" :height="18" />

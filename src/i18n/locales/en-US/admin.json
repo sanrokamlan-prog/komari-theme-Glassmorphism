@@ -1,0 +1,251 @@
+{
+  "themeName": "Komari Glassmorphism",
+  "themeDescription": "A glass-style monitoring dashboard for Komari with node cards, maps and performance charts.",
+  "title": "Theme settings",
+  "presetLabels": {
+    "link": "Review old preset labels after upgrading (save other edits first)",
+    "title": "Update preset labels",
+    "description": "Komari displays the saved name in each dropdown. These changes keep your current presets and use the names in the new menus.",
+    "apply": "Update labels",
+    "back": "Back to theme settings",
+    "current": "All recognized preset labels are up to date.",
+    "changed": "The presets changed since you opened this page. Review the new list before saving.",
+    "failed": "Could not load theme settings. Reload this page to try again."
+  },
+  "sections": {
+    "appearance": "01 · General settings and appearance",
+    "dashboard": "02 · Dashboard layout",
+    "overviewCards": "03 · Dashboard overview cards",
+    "privacy": "04 · Advanced tools and privacy",
+    "nodes": "05 · Node cards, lists and quick controls",
+    "detailCards": "06 · Node detail cards",
+    "charts": "07 · Node detail charts",
+    "background": "08 · Custom background"
+  },
+  "fields": {
+    "statusPageLanguage": {
+      "name": "Status page language",
+      "help": "Default language for the status page and node details. Visitors can choose another language in the header. This does not change the Komari admin language."
+    },
+    "themeMode": {
+      "name": "Default theme mode",
+      "help": "Choose beijing to switch automatically based on Beijing time, or choose light or dark for a fixed appearance."
+    },
+    "dataUpdateInterval": {
+      "name": "Data refresh interval",
+      "help": "Enter the number of seconds between live data updates. We recommend 1–10 seconds."
+    },
+    "rpcTransportMode": {
+      "name": "RPC connection mode",
+      "help": "Use http for broader compatibility. Choose websocket if your reverse proxy supports WebSocket connections."
+    },
+    "defaultViewMode": {
+      "name": "Default node view",
+      "help": "Choose card to show nodes as cards or list to show them in rows."
+    },
+    "nodeCardSize": {
+      "name": "Node card size",
+      "help": "Choose mini to fit more nodes on screen, compact for the default layout, comfortable for extra spacing or large for the most space."
+    },
+    "alertEnabled": {
+      "name": "Show announcement",
+      "help": "Display a custom announcement on the dashboard."
+    },
+    "alertTitle": {
+      "name": "Announcement title",
+      "help": "Enter the heading that visitors see above the announcement."
+    },
+    "alertContent": {
+      "name": "Announcement text",
+      "help": "Enter the message for visitors. You can use basic Markdown formatting."
+    },
+    "stopEarth": {
+      "name": "Stop automatic globe rotation",
+      "help": "Keep the globe still by default. Visitors can still drag it to rotate it."
+    },
+    "earthRenderer": {
+      "name": "Map style",
+      "help": "Choose realistic for a textured globe, cobe for a dotted globe or tiled for a flat map."
+    },
+    "hideEarth": {
+      "name": "Hide globe",
+      "help": "Show only the overview cards in the dashboard header."
+    },
+    "ipGeoProviderUrls": {
+      "name": "IP geolocation URLs",
+      "help": "Enter one URL per line. The globe tries each URL in order and replaces {ip} with the node’s IP address. You can use your own API if it returns latitude and longitude, lat and lng, or loc. Leave this blank to use the same region data as the flags on node cards, without city-level precision."
+    },
+    "hideGeneralCard": {
+      "name": "Hide dashboard header",
+      "help": "Hide both the globe and the overview cards."
+    },
+    "visitorInfoEnabled": {
+      "name": "Show visitor information",
+      "help": "Show the visitor’s IP address in the footer and a details card in the lower left corner."
+    },
+    "glassColorPreset": {
+      "name": "Glass color palette",
+      "help": "Choose a palette for cards and controls. Select Custom to use the colors in the JSON field below."
+    },
+    "colorVisionMode": {
+      "name": "Color vision support",
+      "help": "Choose Color Vision Friendly to distinguish charts and statuses with line styles, patterns, text and icons as well as color."
+    },
+    "glassCustomColors": {
+      "name": "Custom glass colors (JSON)",
+      "help": "Use lightCard/darkCard for cards, lightControl/darkControl for controls, lightText/darkText for primary text, lightMutedText/darkMutedText for secondary text and lightBorder/darkBorder for borders. Enter colors as #RRGGBB or #RRGGBBAA."
+    },
+    "generalCardPreset": {
+      "name": "Overview card preset",
+      "help": "Basic shows memory, disk, remaining value, total traffic and live transfer speeds. Full shows all available cards. Choose Custom to display cards in the order of the keys below."
+    },
+    "generalCardKeys": {
+      "name": "Custom overview card keys",
+      "help": "Separate keys with commas, spaces or line breaks. Use currentTime (current time), memory (RAM), disk (disk usage), remainingValue (remaining value), totalTraffic (cumulative traffic), uploadSpeed (live upload), downloadSpeed (live download), onlineNodes (online nodes), offlineNodes (offline nodes), avgCpu (average CPU usage), avgGpu (average GPU usage), avgLoad (average load), swap (swap usage), processes (total processes), connections (total connections), cpuCores (CPU cores), gpuNodes (nodes with GPUs), gpuPeakNode (highest GPU usage), trafficQuota (traffic quota), trafficPeak (peak speed), uploadPeakNode (fastest upload), downloadPeakNode (fastest download), highLoadNodes (high load), expiringNodes (expiring soon), trafficWarnings (traffic alerts), connectionPeakNode (most connections), regionDistribution (regions), systemDistribution (operating systems), virtualizationDistribution (virtualization types), monthlyCost (monthly cost) or yearlyCost (annual cost)."
+    },
+    "homeToolsEnabled": {
+      "name": "Show dashboard tools",
+      "help": "Visitors can compare nodes. Signed-in administrators also have access to Topology, Value, Health, Export and Logs."
+    },
+    "hideAdminEntryWhenLoggedOut": {
+      "name": "Hide admin link when signed out",
+      "help": "Hide the admin link in the header for visitors who have not signed in."
+    },
+    "hidePriceWhenLoggedOut": {
+      "name": "Hide prices when signed out",
+      "help": "Hide node prices and remaining values in card and list views, along with cost summary cards. Days online remain visible."
+    },
+    "providerAliases": {
+      "name": "Provider aliases",
+      "help": "Group aliases by provider using the format Provider:alias1,alias2;Provider2:alias."
+    },
+    "exportSecondaryPassword": {
+      "name": "Extra password for snapshot exports",
+      "help": "Optionally prompt signed-in users for a second password before exporting a snapshot. Leave this blank to require sign-in only. The browser checks this password."
+    },
+    "disablePageAnimation": {
+      "name": "Reduce page animations",
+      "help": "Reduce transition effects to make navigation feel faster and more responsive."
+    },
+    "groupNodeCountEnabled": {
+      "name": "Show node counts on group tabs",
+      "help": "Count all visible nodes in each group, including offline nodes. Search filters do not affect the counts. Hidden nodes are excluded for signed-out visitors. Nodes in multiple groups count once in each group."
+    },
+    "threeNetPingEnabled": {
+      "name": "Show latency by network",
+      "help": "Show each selected route’s average latency and packet loss over the past hour. The default view uses two columns of bars. Turn on sparklines to see one row per route with its name and trend."
+    },
+    "threeNetPingSparkline": {
+      "name": "Use sparklines",
+      "help": "Use towersip’s compact layout with one row per route. Hover, tap or select a point with the keyboard to inspect past values. This layout also works with the single summary when multi-network latency is off."
+    },
+    "threeNetPingTaskIds": {
+      "name": "Multi-network ping tasks",
+      "help": "Choose up to three existing ping tasks in display order. Leave the selection empty to keep the single summary. Comma-separated task IDs from older configurations still work."
+    },
+    "threeNetPingNodeTaskBindings": {
+      "name": "Ping tasks by server",
+      "help": "Sign in as an administrator to assign tasks by server from the top of the dashboard. The theme saves these selections and uses them in place of the global tasks. Clear all selections for a server to restore its global tasks."
+    },
+    "homeQuickControlsEnabled": {
+      "name": "Show dashboard quick controls",
+      "help": "Show shortcuts next to the node groups. Full includes favorites, total traffic, peak speed, offline nodes, high load and upcoming expirations. Custom also supports upload and download speeds."
+    },
+    "homeQuickControlPreset": {
+      "name": "Quick control preset",
+      "help": "Choose a set of shortcuts. Select Custom to display the shortcuts in the order of the keys below."
+    },
+    "homeQuickControlKeys": {
+      "name": "Custom quick control keys",
+      "help": "Separate keys with commas, spaces or line breaks. Use favorite (favorites), totalTraffic (total traffic), upload (upload speed), download (download speed), peak (peak speed), offline (offline nodes), highLoad (high load) or expiring (expiring soon). To display monthly cost, add monthlyCost to the overview cards."
+    },
+    "nodeListMetadataEnabled": {
+      "name": "Show node information in list view",
+      "help": "Show a column with the node information selected below, such as provider, region and ASN."
+    },
+    "nodeListMetadataFields": {
+      "name": "Node information keys",
+      "help": "Separate keys with commas, spaces or line breaks. Use provider (service provider), region (region), city (city), asn (autonomous system number), tags (custom tags) or group (node group)."
+    },
+    "nodeListCustomTagsVisible": {
+      "name": "Show custom tags in list view",
+      "help": "Show custom tags when the information keys include tags. Nodes without tags have no empty labels."
+    },
+    "nodeTagsVisible": {
+      "name": "Show node tags on the status page",
+      "help": "Show custom tags on node cards, in lists and on detail pages. Tags are hidden by default. Administrators can always view and edit tags in the node editor."
+    },
+    "offlineNodesLast": {
+      "name": "Place offline nodes last",
+      "help": "Show online nodes first when filtering or sorting."
+    },
+    "homeHighLoadThreshold": {
+      "name": "High load threshold (%)",
+      "help": "Mark a node as under high load when CPU, memory or disk usage reaches this percentage (1–100)."
+    },
+    "homeTrafficWarningThreshold": {
+      "name": "Traffic warning threshold (%)",
+      "help": "Flag a node when its traffic usage reaches this percentage of its quota (1–100)."
+    },
+    "homeExpiringDays": {
+      "name": "Expiration warning (days)",
+      "help": "Mark a node as expiring soon when it has this many days or fewer remaining (1–3650)."
+    },
+    "diskPredictionEnabled": {
+      "name": "Predict when disks will fill up",
+      "help": "Estimate when each disk will fill up using historical disk usage. Estimates appear only when usage is increasing and at least two days of data are available."
+    },
+    "diskPredictionThresholdDays": {
+      "name": "Disk space warning (days)",
+      "help": "Warn on node cards and detail charts when the estimated time until the disk fills up is at or below this many days (1–3650)."
+    },
+    "nodeDetailSectionTabsEnabled": {
+      "name": "Use tabs on node detail pages",
+      "help": "Split the overview, load and latency sections into tabs. By default, all three sections appear on one continuous page."
+    },
+    "detailMetricCardPreset": {
+      "name": "Node detail card preset",
+      "help": "Finance, Status, Network and GPU each include 8 cards. Resources includes 12 and Combined includes 16. Select Custom to use the keys below. Each row fits four cards on wide screens, three on medium screens and two on phones."
+    },
+    "detailMetricCardKeys": {
+      "name": "Custom node detail card keys",
+      "help": "Separate keys with commas, spaces or line breaks. Use nodePrice (node price), monthlyCost (average monthly cost), remainingTime (time left), remainingValue (remaining value), cpuUsage (CPU usage), gpuUsage (GPU usage), memoryUsage (RAM usage), swapUsage (swap usage), diskUsage (disk usage), load (system load), temperature (system temperature), processes (process count), connections (connection count), uptime (uptime), uploadSpeed (live upload), downloadSpeed (live download), totalTraffic (cumulative traffic) or trafficQuota (traffic quota)."
+    },
+    "gpuChartEnabled": {
+      "name": "Show GPU charts",
+      "help": "Display GPU utilization, per-device metrics, GPU memory and temperature. The charts stay hidden when GPU data is unavailable."
+    },
+    "chartDashboardPreset": {
+      "name": "Node chart preset",
+      "help": "Compact shows CPU, memory and network charts. Full covers all 25 standard metrics. Choose Custom to use the chart keys below or Advanced JSON to use the template directly and ignore older chart slots."
+    },
+    "chartDashboardTemplate": {
+      "name": "Custom node chart keys",
+      "help": "Separate keys with commas, spaces or line breaks. Use cpu (CPU and load), memory (RAM and swap usage and capacity), disk (disk usage and capacity), network (live upload and download), traffic (total and billing cycle traffic), gpu (GPU and per-device utilization), gpuMemory (GPU memory usage and capacity), temperature (system and GPU temperatures), connections (TCP and UDP), process (process count), ping (latency) or pingLoss (packet loss). Older JSON templates still work."
+    },
+    "backgroundEnabled": {
+      "name": "Use a custom background",
+      "help": "Set an image or video as the page background."
+    },
+    "backgroundType": {
+      "name": "Background type",
+      "help": "Choose image for a still picture or video for a video background."
+    },
+    "lightBackgroundUrl": {
+      "name": "Light mode background URL",
+      "help": "Enter an HTTP or HTTPS URL or a site path starting with /. To keep a local file across updates, place it in data/theme/user-assets/ and enter local:filename."
+    },
+    "darkBackgroundUrl": {
+      "name": "Dark mode background URL",
+      "help": "Enter an HTTP or HTTPS URL or a site path starting with /. To keep a local file across updates, place it in data/theme/user-assets/ and enter local:filename."
+    },
+    "backgroundBlur": {
+      "name": "Background blur radius (px)",
+      "help": "Set the Gaussian blur radius in pixels. Use 0 to turn off blur."
+    },
+    "backgroundOverlay": {
+      "name": "Background overlay strength",
+      "help": "Enter a value from −100 to 100. Use 0 to disable the overlay, a positive value to darken the background or a negative value to reduce opacity."
+    }
+  }
+}

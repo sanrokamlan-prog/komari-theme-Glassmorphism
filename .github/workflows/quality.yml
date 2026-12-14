@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Check translation catalogs and theme manifest
+        run: bun run i18n:check
+
       - name: Lint
         run: bun run lint
 

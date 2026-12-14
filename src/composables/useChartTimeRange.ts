@@ -32,8 +32,8 @@ export interface UseChartTimeRangeOptions {
 }
 
 export function useChartTimeRange(options: UseChartTimeRangeOptions) {
-  const realtimeLabel = options.realtimeLabel ?? '实时'
-  const customLabel = options.customLabel ?? '自定义'
+  const realtimeLabel = options.realtimeLabel ?? 'charts.live'
+  const customLabel = options.customLabel ?? 'charts.custom'
   const defaultCustomHours = options.defaultCustomHours ?? 24
   const minExtraHours = options.minExtraHours ?? 1
 
@@ -44,7 +44,7 @@ export function useChartTimeRange(options: UseChartTimeRangeOptions) {
 
     for (const v of options.presetViews) {
       if (maxHours >= v.hours) {
-        views.push({ value: v.label, label: t(v.label), hours: v.hours })
+        views.push({ value: String(v.hours), label: t(v.label), hours: v.hours })
       }
     }
 
@@ -53,8 +53,8 @@ export function useChartTimeRange(options: UseChartTimeRangeOptions) {
       const days = maxHours % 24 === 0
       const count = days ? maxHours / 24 : maxHours
       views.push({
-        value: days ? `${count} 天` : `${count} 小时`,
-        label: days ? t('{count} 天', { count }) : t('{count} 小时', { count }),
+        value: String(maxHours),
+        label: days ? t('charts.days', { count }) : t('charts.hours', { count }),
         hours: maxHours,
       })
     }
@@ -88,8 +88,8 @@ export function useChartTimeRange(options: UseChartTimeRangeOptions) {
     if (!isCustomRange.value || (!customStartInput.value && !customEndInput.value))
       return ''
     if (!customStartInput.value || !customEndInput.value)
-      return '请选择开始和结束时间'
-    return customRange.value ? '' : '结束时间必须晚于开始时间'
+      return 'charts.missingRange'
+    return customRange.value ? '' : 'charts.reversedRange'
   })
 
   function ensureDefaultCustomRange(): void {

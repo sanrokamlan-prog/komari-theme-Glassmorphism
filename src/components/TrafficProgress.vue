@@ -68,7 +68,7 @@ const progressHeight = computed(() => {
   <div
     class="traffic-progress"
     :role="showProgress ? 'meter' : undefined"
-    :aria-label="showProgress ? t('流量用量') : undefined"
+    :aria-label="showProgress ? t('nodes.trafficUsage') : undefined"
     :aria-valuenow="showProgress ? totalPercentage : undefined"
     :aria-valuemin="showProgress ? 0 : undefined"
     :aria-valuemax="showProgress ? 100 : undefined"

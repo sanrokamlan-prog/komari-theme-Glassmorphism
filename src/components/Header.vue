@@ -4,9 +4,11 @@ import { computed, defineAsyncComponent, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useVisitorAudit } from '@/composables/useVisitorAudit'
-import { t } from '@/i18n'
+import { languageMeta, t } from '@/i18n'
+import { metadata } from '@/i18n/registry'
 import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
@@ -20,13 +22,20 @@ const pingSettingsOpen = ref(false)
 const ThemePingSettings = defineAsyncComponent(() => import('@/components/ThemePingSettings.vue'))
 const VisitorInfo = defineAsyncComponent(() => import('@/components/VisitorInfo.vue'))
 
+const languages = Object.values(metadata).map(({ code, nativeName }) => ({ value: code, label: nativeName, lang: code }))
+const languageOptions = computed(() => [
+  { value: 'auto', label: t('home.siteLanguage', { language: metadata[appStore.managedLanguage].nativeName }) },
+  ...languages,
+])
+const languageTitle = computed(() => t('home.switchLanguage', { language: languageMeta.value.nativeName }))
+
 const actionButtons = computed(() => {
   const themeTitleMap = {
     auto: appStore.managedThemeMode === 'beijing'
-      ? appStore.isBeijingDaytime ? t('自动主题：北京时间日间') : t('自动主题：北京时间夜间')
-      : appStore.managedThemeMode === 'light' ? t('自动主题：后台浅色') : t('自动主题：后台深色'),
-    light: t('浅色主题'),
-    dark: t('深色主题'),
+      ? appStore.isBeijingDaytime ? t('home.beijingDay') : t('home.beijingNight')
+      : appStore.managedThemeMode === 'light' ? t('home.managedLight') : t('home.managedDark'),
+    light: t('home.light'),
+    dark: t('home.dark'),
   } as const
 
   const themeIconMap = {
@@ -39,7 +48,7 @@ const actionButtons = computed(() => {
 
   if (router.currentRoute.value.name === 'home' && appStore.homeToolsEnabled) {
     buttons.push({
-      title: appStore.homeAdvancedToolsVisible ? t('收起首页工具') : t('显示首页工具'),
+      title: appStore.homeAdvancedToolsVisible ? t('home.hideTools') : t('home.showTools'),
       icon: 'tabler:tools',
       action: 'toggleHomeTools',
       pressed: appStore.homeAdvancedToolsVisible,
@@ -48,21 +57,21 @@ const actionButtons = computed(() => {
 
   if (router.currentRoute.value.name === 'home' && appStore.privateFeaturesAllowed) {
     buttons.push({
-      title: t('按服务器配置 Ping 任务'),
+      title: t('common.serverPing'),
       icon: 'tabler:server-cog',
       action: 'openThreeNetPingSettings',
     })
   }
 
   buttons.push({
-    title: t('{theme}（点击切换）', { theme: themeTitleMap[appStore.themeMode] }),
+    title: t('home.switchTheme', { theme: themeTitleMap[appStore.themeMode] }),
     icon: themeIconMap[appStore.themeMode],
     action: 'toggleTheme',
   })
 
   if (!appStore.loading && (appStore.privateFeaturesAllowed || !appStore.hideAdminEntryWhenLoggedOut)) {
     buttons.push({
-      title: t('后台管理'),
+      title: t('home.admin'),
       icon: 'icon-park-outline:setting',
       action: 'jumpToSetting',
       href: '/admin',
@@ -122,14 +131,18 @@ const sitename = computed(() => appStore.publicSettings?.sitename || 'Komari Mon
       </div>
       <TooltipProvider :delay-duration="200">
         <div class="flex shrink-0 items-center gap-1 sm:gap-2">
-          <Button
-            type="button" variant="ghost" size="sm"
-            class="h-8 px-2 text-xs"
-            :lang="appStore.lang === 'zh-CN' ? 'en' : 'zh-CN'"
-            @click="appStore.lang = appStore.lang === 'zh-CN' ? 'en-US' : 'zh-CN'"
-          >
-            {{ appStore.lang === 'zh-CN' ? 'English' : '简体中文' }}
-          </Button>
+          <Tooltip v-if="languages.length > 1">
+            <Select v-model="appStore.languagePreference" :options="languageOptions" :aria-label="languageTitle">
+              <template #trigger>
+                <TooltipTrigger as-child>
+                  <Button variant="ghost" size="icon-sm">
+                    <Icon icon="icon-park-outline:translate" :width="18" :height="18" />
+                  </Button>
+                </TooltipTrigger>
+              </template>
+            </Select>
+            <TooltipContent>{{ languageTitle }}</TooltipContent>
+          </Tooltip>
           <Tooltip v-for="button in actionButtons" :key="button.action">
             <TooltipTrigger as-child>
               <Button

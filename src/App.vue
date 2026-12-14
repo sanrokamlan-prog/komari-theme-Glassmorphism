@@ -28,13 +28,13 @@ async function retryConnection(): Promise<void> {
   try {
     const recovered = await retryInitApp()
     if (recovered)
-      window.$message?.success(t('连接已恢复。'))
+      window.$message?.success(t('home.restored'))
     else
-      window.$message?.error(t('仍无法连接服务器，请稍后再试。'))
+      window.$message?.error(t('home.stillDisconnected'))
   }
   catch (error) {
     console.error('[App] Connection retry failed:', error)
-    window.$message?.error(t('重试失败，请稍后再试。'))
+    window.$message?.error(t('home.reconnectFailed'))
   }
   finally {
     isRetryingConnection.value = false
@@ -81,12 +81,12 @@ onUnmounted(() => {
           <div v-if="appStore.connectionError" class="relative z-10 mx-auto max-w-[1280px] px-4 pt-4">
             <Alert variant="destructive" class="!pr-28 border-none bg-destructive/10 backdrop-blur-xs rounded-md">
               <Icon icon="tabler:plug-connected-x" />
-              <AlertTitle>{{ t('RPC 服务错误') }}</AlertTitle>
-              <AlertDescription>{{ t('连接服务器失败，请检查网络后重试。') }}</AlertDescription>
+              <AlertTitle>{{ t('home.rpcError') }}</AlertTitle>
+              <AlertDescription>{{ t('home.unreachable') }}</AlertDescription>
               <AlertAction class="top-1/2 -translate-y-1/2">
                 <Button size="sm" variant="outline" :disabled="isRetryingConnection" @click="retryConnection">
                   <Icon :icon="isRetryingConnection ? 'tabler:loader-2' : 'tabler:refresh'" :class="isRetryingConnection && 'animate-spin'" />
-                  {{ isRetryingConnection ? t('重试中') : t('重试') }}
+                  {{ isRetryingConnection ? t('home.retrying') : t('home.retry') }}
                 </Button>
               </AlertAction>
             </Alert>

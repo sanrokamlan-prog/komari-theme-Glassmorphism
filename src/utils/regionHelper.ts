@@ -1,5 +1,8 @@
 import { locale } from '@/i18n'
 
+const regionCodePattern = /^[A-Z]{2}$/
+const regionNames = new Map<string, Intl.DisplayNames>()
+
 const REGION_FLAG_REGEX = /[\u{1F1E0}-\u{1F1FF}]{2}/gu
 
 // 地区emoji到名称的映射
@@ -1613,17 +1616,22 @@ export function isRegionMatch(regionEmoji: string, searchTerm: string): boolean 
  * @param language 语言 ('en' | 'zh')
  * @returns 地区名称
  */
-export function getRegionDisplayName(regionEmoji: string, language: 'en' | 'zh' = locale.value === 'en-US' ? 'en' : 'zh'): string {
+export function getRegionDisplayName(regionEmoji: string, language: string = locale.value): string {
   const regionInfo = getRegionEntry(regionEmoji)
   if (!regionInfo)
     return ''
 
-  if (language === 'en')
+  if (language.startsWith('zh'))
+    return CJK_UNIFIED_IDEOGRAPH_REGEX.test(regionInfo.zh) ? regionInfo.zh : ''
+  if (language.startsWith('en') || !regionCodePattern.test(regionInfo.code))
     return regionInfo.en
-
-  return CJK_UNIFIED_IDEOGRAPH_REGEX.test(regionInfo.zh) ? regionInfo.zh : ''
+  let names = regionNames.get(language)
+  if (!names) {
+    names = new Intl.DisplayNames(language, { type: 'region', fallback: 'none' })
+    regionNames.set(language, names)
+  }
+  return names.of(regionInfo.code) ?? regionInfo.en
 }
-
 /**
  * 获取所有支持的地区emoji列表
  * @returns 地区emoji数组

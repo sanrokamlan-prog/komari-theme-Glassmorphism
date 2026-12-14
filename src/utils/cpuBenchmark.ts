@@ -32,12 +32,12 @@ export interface CpuBenchmarkRating<Text extends string = string> {
 type CpuRatingKeys = CpuBenchmarkRating<MessageKey>
 
 const CPU_TIER_DETAILS: Record<CpuBenchmarkTier, Omit<CpuRatingKeys, 'tier'>> = {
-  'S': { label: '顶级', description: '近代旗舰或高密度计算平台' },
-  'A': { label: '高性能', description: '近代高性能服务器或桌面平台' },
-  'B': { label: '主流', description: '仍具实用价值的主流平台' },
-  'C': { label: '较旧平台', description: '较早代际或偏低功耗平台' },
-  'D': { label: '入门/老旧', description: '入门、低功耗或老旧平台' },
-  '?': { label: '未收录', description: '型号不足以完成本地近似分级' },
+  'S': { label: 'detail.topTier', description: 'detail.topTierHint' },
+  'A': { label: 'detail.highPerformance', description: 'detail.highPerformanceHint' },
+  'B': { label: 'detail.mainstream', description: 'detail.mainstreamHint' },
+  'C': { label: 'detail.older', description: 'detail.olderHint' },
+  'D': { label: 'detail.entry', description: 'detail.entryHint' },
+  '?': { label: 'detail.unrated', description: 'detail.unratedHint' },
 }
 
 function rating(tier: CpuBenchmarkTier): CpuRatingKeys {
@@ -49,23 +49,22 @@ function contextualizeRating(name: string, result: CpuRatingKeys): CpuRatingKeys
     return result
 
   const tierIndex = { S: 0, A: 1, B: 2, C: 3, D: 4 }[result.tier]
-  const serverLabels: MessageKey[] = ['旗舰服务器级', '高端服务器级', '中端服务器级', '入门服务器级', '老旧服务器级']
-  const consumerLabels: MessageKey[] = ['旗舰消费级', '高端消费级', '中端消费级', '入门消费级', '老旧消费级']
-  const cloudLabels: MessageKey[] = ['旗舰云计算级', '高端云计算级', '云原生 ARM 级', '入门 ARM 级', '老旧 ARM 级']
+  const serverLabels: MessageKey[] = ['detail.flagshipServer', 'detail.highServer', 'detail.midServer', 'detail.entryServer', 'detail.legacyServer']
+  const consumerLabels: MessageKey[] = ['detail.flagshipConsumer', 'detail.highConsumer', 'detail.midConsumer', 'detail.entryConsumer', 'detail.legacyConsumer']
+  const cloudLabels: MessageKey[] = ['detail.flagshipCloud', 'detail.highCloud', 'detail.nativeArm', 'detail.entryArm', 'detail.legacyArm']
 
   if (VIRTUAL_CPU_PATTERN.test(name))
-    return { ...result, label: '虚拟化通用' }
+    return { ...result, label: 'detail.virtualCpu' }
   if (LOW_POWER_CPU_PATTERN.test(name))
-    return { ...result, label: '入门低功耗级' }
+    return { ...result, label: 'detail.lowPower' }
   if (SERVER_CPU_PATTERN.test(name))
     return { ...result, label: serverLabels[tierIndex] ?? result.label }
   if (CLOUD_ARM_CPU_PATTERN.test(name))
     return { ...result, label: cloudLabels[tierIndex] ?? result.label }
   if (CONSUMER_CPU_PATTERN.test(name))
     return { ...result, label: consumerLabels[tierIndex] ?? result.label }
-  return { ...result, label: '通用' }
+  return { ...result, label: 'detail.generalPurpose' }
 }
-
 function digitsFromModel(model: string): string {
   return model.replace(NON_DIGIT_PATTERN, '')
 }

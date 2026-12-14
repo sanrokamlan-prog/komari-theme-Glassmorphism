@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { t } from '@/i18n'
+import { formatChartTime, t } from '@/i18n'
 
 /** 字节单位常量 */
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'] as const
@@ -9,10 +9,10 @@ const SECONDS_PER_DAY = 86400
 
 /** 时间单位配置（秒为单位） */
 const TIME_UNITS = [
-  { value: SECONDS_PER_DAY, label: '天' },
-  { value: 3600, label: '小时' },
-  { value: 60, label: '分钟' },
-  { value: 1, label: '秒' },
+  { value: SECONDS_PER_DAY, label: 'home.days' },
+  { value: 3600, label: 'home.hours' },
+  { value: 60, label: 'home.minutes' },
+  { value: 1, label: 'home.seconds' },
 ] as const
 
 /** 运行时间格式化精度类型 */
@@ -189,7 +189,7 @@ export function getUptimeDays(seconds: number | null | undefined): number {
  */
 export function formatUptime(seconds: number): string {
   if (!seconds || seconds <= 0)
-    return t('0 秒')
+    return t('home.zeroSeconds')
 
   const parts: string[] = []
   let remaining = seconds
@@ -202,7 +202,7 @@ export function formatUptime(seconds: number): string {
     }
   }
 
-  return parts.length > 0 ? parts.join(' ') : t('0 秒')
+  return parts.length > 0 ? parts.join(' ') : t('home.zeroSeconds')
 }
 
 /**
@@ -219,7 +219,7 @@ export function formatUptimeWithFormat(seconds: number, format: UptimeFormat = '
   const maxUnitIndex = FORMAT_MAX_UNIT_INDEX_MAP[format]
   const normalizedSeconds = Number(seconds)
   if (!Number.isFinite(normalizedSeconds) || normalizedSeconds <= 0)
-    return t('0 秒')
+    return t('home.zeroSeconds')
 
   const parts: string[] = []
   let remaining = Math.floor(normalizedSeconds)
@@ -242,7 +242,7 @@ export function formatUptimeWithFormat(seconds: number, format: UptimeFormat = '
 
   // 如果没有任何单位有值，显示"不足 1 X"
   if (parts.length === 0)
-    return t('不足 1 {unit}', { unit: t(TIME_UNITS[maxUnitIndex]?.label ?? '秒') })
+    return t('home.lessThan', { unit: t(TIME_UNITS[maxUnitIndex]?.label ?? 'home.seconds') })
 
   return parts.join(' ')
 }
@@ -283,7 +283,7 @@ export function getStatus(percentage: number): 'success' | 'warning' | 'error' {
  * @param timestamp 时间戳字符串或 Date 对象
  * @returns 格式化后的字符串，如 "2024-01-15 14:30:00"
  */
-export function formatDateTime(timestamp: string | Date | undefined, format = 'YYYY-MM-DD HH:mm:ss'): string {
+export function formatDateTime(timestamp: string | Date | undefined, format?: string): string {
   if (!timestamp)
     return '-'
 
@@ -292,5 +292,5 @@ export function formatDateTime(timestamp: string | Date | undefined, format = 'Y
   if (!date.isValid())
     return '-'
 
-  return date.format(format)
+  return format ? date.format(format) : formatChartTime(date.valueOf(), true)
 }

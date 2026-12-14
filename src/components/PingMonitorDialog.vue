@@ -19,8 +19,8 @@ const PingChart = defineAsyncComponent(() => import('@/components/PingChart.vue'
 <template>
   <AppDialog
     :open="open"
-    :title="t('{nodeName} 延迟 / 丢包', { nodeName })"
-    :description="t('探测任务延迟、丢包率与波动统计')"
+    :title="t('charts.monitorTitle', { nodeName })"
+    :description="t('charts.monitorHint')"
     content-class="max-w-6xl"
     @update:open="emit('update:open', $event)"
   >

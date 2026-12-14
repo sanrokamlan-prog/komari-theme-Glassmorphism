@@ -4,7 +4,8 @@ import type { ByteDecimalsConfig } from '@/utils/helper'
 import { useStorageAsync } from '@vueuse/core'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { locale as lang } from '@/i18n'
+import { themePresets } from '@/constants/themePresets'
+import { defaultLocale, isLocale, locale as lang, setStatusPageLanguage } from '@/i18n'
 import { getAuthSession, requirePermission, setAuthSessionFromLogin, verifyLogin } from '@/services/auth.service'
 import { parseIpGeoProviderUrls } from '@/utils/ipGeoProviders'
 import { parseNodePingBindings, parsePingTaskIds } from '@/utils/threeNetSettings'
@@ -86,7 +87,7 @@ export type NodeListMetadataField
 type GeneralCardPreset = 'official' | 'basic' | 'ops' | 'resource' | 'finance' | 'traffic' | 'gpu' | 'asset' | 'full' | 'custom'
 type HomeQuickControlPreset = 'basic' | 'traffic' | 'ops' | 'full' | 'custom'
 type DetailMetricCardPreset = 'finance' | 'status' | 'resource' | 'network' | 'gpu' | 'full' | 'custom'
-type ChartDashboardPreset = 'all' | 'compact' | 'resource' | 'network' | 'gpu' | 'latency' | 'ops' | 'full' | 'custom' | 'advanced'
+type ChartDashboardPreset = 'all' | 'compact' | 'resource' | 'network' | 'gpu' | 'latency' | 'ops' | 'full' | 'custom'
 
 type NodeViewMode = 'card' | 'list'
 type NodeCardSize = 'mini' | 'compact' | 'comfortable' | 'large'
@@ -373,7 +374,7 @@ const DETAIL_METRIC_CARD_PRESETS: Record<DetailMetricCardPreset, DetailMetricCar
   custom: DEFAULT_DETAIL_METRIC_CARD_ORDER,
 }
 
-const CHART_DASHBOARD_PRESETS: Record<Exclude<ChartDashboardPreset, 'advanced'>, ChartDashboardCardKey[]> = {
+const CHART_DASHBOARD_PRESETS: Record<ChartDashboardPreset, ChartDashboardCardKey[]> = {
   all: DEFAULT_CHART_DASHBOARD_CARDS,
   compact: ['cpu', 'memory', 'network'],
   resource: ['cpu', 'memory', 'disk', 'temperature', 'process'],
@@ -383,29 +384,6 @@ const CHART_DASHBOARD_PRESETS: Record<Exclude<ChartDashboardPreset, 'advanced'>,
   ops: ['cpu', 'memory', 'disk', 'network', 'temperature', 'connections', 'process', 'ping', 'pingLoss'],
   full: ['cpu', 'memory', 'disk', 'network', 'traffic', 'gpu', 'gpuMemory', 'temperature', 'connections', 'process', 'ping', 'pingLoss'],
   custom: DEFAULT_CHART_DASHBOARD_CARDS,
-}
-
-const GENERAL_CARD_PRESET_ALIASES: Record<string, GeneralCardPreset> = {
-  official: 'official',
-  官方: 'official',
-  basic: 'basic',
-  基础: 'basic',
-  ops: 'ops',
-  运维: 'ops',
-  resource: 'resource',
-  资源: 'resource',
-  finance: 'finance',
-  财务: 'finance',
-  traffic: 'traffic',
-  流量: 'traffic',
-  gpu: 'gpu',
-  GPU: 'gpu',
-  asset: 'asset',
-  资产: 'asset',
-  full: 'full',
-  完整: 'full',
-  custom: 'custom',
-  自定义: 'custom',
 }
 
 const GENERAL_CARD_SLOT_COUNT = 8
@@ -444,23 +422,6 @@ const GENERAL_CARD_LABEL_ALIASES: Record<string, GeneralCardKey> = {
 }
 
 const DETAIL_METRIC_CARD_SLOT_COUNT = 8
-const DETAIL_METRIC_CARD_PRESET_ALIASES: Record<string, DetailMetricCardPreset> = {
-  finance: 'finance',
-  财务: 'finance',
-  status: 'status',
-  状态: 'status',
-  resource: 'resource',
-  资源: 'resource',
-  network: 'network',
-  网络: 'network',
-  gpu: 'gpu',
-  GPU: 'gpu',
-  full: 'full',
-  综合: 'full',
-  custom: 'custom',
-  自定义: 'custom',
-}
-
 const DETAIL_METRIC_CARD_LABEL_ALIASES: Record<string, DetailMetricCardKey> = {
   节点价格: 'nodePrice',
   月均支出: 'monthlyCost',
@@ -483,29 +444,6 @@ const DETAIL_METRIC_CARD_LABEL_ALIASES: Record<string, DetailMetricCardKey> = {
 }
 
 const CHART_DASHBOARD_SLOT_COUNT = 7
-const CHART_DASHBOARD_PRESET_ALIASES: Record<string, ChartDashboardPreset> = {
-  all: 'all',
-  默认: 'all',
-  compact: 'compact',
-  精简: 'compact',
-  resource: 'resource',
-  资源: 'resource',
-  network: 'network',
-  网络: 'network',
-  gpu: 'gpu',
-  GPU: 'gpu',
-  latency: 'latency',
-  延迟: 'latency',
-  ops: 'ops',
-  运维: 'ops',
-  full: 'full',
-  完整: 'full',
-  custom: 'custom',
-  自定义: 'custom',
-  advanced: 'advanced',
-  高级JSON: 'advanced',
-}
-
 const CHART_DASHBOARD_LABEL_ALIASES: Record<string, ChartDashboardCardKey> = {
   CPU: 'cpu',
   内存: 'memory',
@@ -519,40 +457,6 @@ const CHART_DASHBOARD_LABEL_ALIASES: Record<string, ChartDashboardCardKey> = {
   进程: 'process',
   延迟: 'ping',
   丢包: 'pingLoss',
-}
-
-const HOME_QUICK_CONTROL_PRESET_ALIASES: Record<string, HomeQuickControlPreset> = {
-  basic: 'basic',
-  基础: 'basic',
-  traffic: 'traffic',
-  流量: 'traffic',
-  ops: 'ops',
-  运维: 'ops',
-  full: 'full',
-  完整: 'full',
-  custom: 'custom',
-  自定义: 'custom',
-}
-
-const GLASS_COLOR_PRESET_ALIASES: Record<string, GlassColorPreset> = {
-  emerald: 'emerald',
-  翡翠: 'emerald',
-  soft: 'soft',
-  柔和: 'soft',
-  contrast: 'contrast',
-  高对比: 'contrast',
-  midnight: 'midnight',
-  午夜: 'midnight',
-  custom: 'custom',
-  自定义: 'custom',
-}
-
-const COLOR_VISION_MODE_ALIASES: Record<string, ColorVisionMode> = {
-  default: 'default',
-  标准: 'default',
-  accessible: 'accessible',
-  colorblind: 'accessible',
-  色觉友好: 'accessible',
 }
 
 const DEFAULT_GLASS_CUSTOM_COLORS: GlassCustomColors = {
@@ -612,27 +516,6 @@ function isNodeListMetadataField(value: string): value is NodeListMetadataField 
 
 function isChartDashboardCardKey(value: string): value is ChartDashboardCardKey {
   return (ALL_CHART_DASHBOARD_CARDS as readonly string[]).includes(value)
-}
-
-function parseGeneralCardPreset(value: unknown): GeneralCardPreset {
-  if (typeof value !== 'string')
-    return 'basic'
-
-  return GENERAL_CARD_PRESET_ALIASES[value.trim()] ?? 'basic'
-}
-
-function parseDetailMetricCardPreset(value: unknown): DetailMetricCardPreset {
-  if (typeof value !== 'string')
-    return 'finance'
-
-  return DETAIL_METRIC_CARD_PRESET_ALIASES[value.trim()] ?? 'finance'
-}
-
-function parseChartDashboardPreset(value: unknown): ChartDashboardPreset {
-  if (typeof value !== 'string')
-    return 'all'
-
-  return CHART_DASHBOARD_PRESET_ALIASES[value.trim()] ?? 'all'
 }
 
 function parseGeneralCardSlots(settings: ThemeSettings): GeneralCardKey[] {
@@ -702,13 +585,6 @@ function parseChartDashboardSlots(settings: ThemeSettings): ChartDashboardCardKe
   }
 
   return keys
-}
-
-function parseHomeQuickControlPreset(value: unknown): HomeQuickControlPreset {
-  if (typeof value !== 'string')
-    return 'full'
-
-  return HOME_QUICK_CONTROL_PRESET_ALIASES[value.trim()] ?? 'full'
 }
 
 function normalizeHomeQuickControlOrder(keys: HomeQuickControlKey[]): HomeQuickControlKey[] {
@@ -870,26 +746,11 @@ function parseGlassCustomColors(settings: ThemeSettings): GlassCustomColors {
   }
 }
 
-function parseGlassColorPreset(value: unknown): GlassColorPreset {
-  if (typeof value !== 'string')
-    return 'emerald'
-  return GLASS_COLOR_PRESET_ALIASES[value.trim()] ?? 'emerald'
-}
-
-function parseColorVisionMode(value: unknown): ColorVisionMode {
-  if (typeof value !== 'string')
-    return 'default'
-  return COLOR_VISION_MODE_ALIASES[value.trim()] ?? 'default'
-}
-
 const useAppStore = defineStore('app', () => {
   const loading = ref<boolean>(true)
 
   // 使用 VueUse 的 useStorageAsync 实现自动持久化
   const themeMode = useStorageAsync<ThemeMode>('themeMode', 'auto', localStorage)
-  watch(lang, (value) => {
-    document.documentElement.lang = value
-  }, { immediate: true })
   const publicSettings = ref<PublicSettings>()
   const nodeSelectedGroup = useStorageAsync<string>('nodeSelectedGroup', 'all', localStorage)
   const favoriteNodeIds = useStorageAsync<string[]>('theme:favorite-nodes:v1', [], localStorage)
@@ -917,6 +778,16 @@ const useAppStore = defineStore('app', () => {
   }
 
   const themeSettings = computed(() => normalizeThemeSettings(publicSettings.value?.theme_settings))
+  const managedLanguage = computed(() => {
+    const code = themeSettings.value.statusPageLanguage
+    return isLocale(code) ? code : defaultLocale
+  })
+  const storedLanguage = useStorageAsync<string>('theme:status-language:v1', 'auto', localStorage)
+  const languagePreference = computed({
+    get: () => isLocale(storedLanguage.value) ? storedLanguage.value : 'auto',
+    set: (value: string) => { storedLanguage.value = value },
+  })
+  watch(() => languagePreference.value === 'auto' ? managedLanguage.value : languagePreference.value, setStatusPageLanguage, { immediate: true, flush: 'sync' })
   const visitorAuditSupported = computed(() => typeof publicSettings.value?.visitor_audit_enabled === 'boolean')
   const visitorAuditEnabled = computed(() => publicSettings.value?.visitor_audit_enabled === true)
 
@@ -1042,7 +913,7 @@ const useAppStore = defineStore('app', () => {
   const generalCardOrder = computed<GeneralCardKey[]>(() => {
     const settings = themeSettings.value
     const hasNewPreset = typeof settings.generalCardPreset === 'string'
-    const preset = parseGeneralCardPreset(settings.generalCardPreset)
+    const preset = themePresets.generalCardPreset.parse(settings.generalCardPreset)
 
     if (hasNewPreset) {
       if (preset === 'custom') {
@@ -1076,11 +947,11 @@ const useAppStore = defineStore('app', () => {
 
   const homeToolsEnabled = computed<boolean>(() => readBooleanSetting(themeSettings.value, 'homeToolsEnabled', true))
 
-  const glassColorPreset = computed<GlassColorPreset>(() => parseGlassColorPreset(themeSettings.value.glassColorPreset))
+  const glassColorPreset = computed<GlassColorPreset>(() => themePresets.glassColorPreset.parse(themeSettings.value.glassColorPreset))
 
   const glassCustomColors = computed<GlassCustomColors>(() => parseGlassCustomColors(themeSettings.value))
 
-  const colorVisionMode = computed<ColorVisionMode>(() => parseColorVisionMode(themeSettings.value.colorVisionMode))
+  const colorVisionMode = computed<ColorVisionMode>(() => themePresets.colorVisionMode.parse(themeSettings.value.colorVisionMode))
 
   const colorVisionFriendly = computed<boolean>(() => colorVisionMode.value === 'accessible')
 
@@ -1088,7 +959,7 @@ const useAppStore = defineStore('app', () => {
 
   const homeQuickControlOrder = computed<HomeQuickControlKey[]>(() => {
     const settings = themeSettings.value
-    const preset = parseHomeQuickControlPreset(settings.homeQuickControlPreset)
+    const preset = themePresets.homeQuickControlPreset.parse(settings.homeQuickControlPreset)
     if (preset === 'custom') {
       return normalizeHomeQuickControlOrder(
         parseKeyList(settings.homeQuickControlKeys, isHomeQuickControlKey, DEFAULT_HOME_QUICK_CONTROL_ORDER),
@@ -1130,7 +1001,7 @@ const useAppStore = defineStore('app', () => {
 
   const detailMetricCardOrder = computed<DetailMetricCardKey[]>(() => {
     const settings = themeSettings.value
-    const preset = parseDetailMetricCardPreset(settings.detailMetricCardPreset)
+    const preset = themePresets.detailMetricCardPreset.parse(settings.detailMetricCardPreset)
     if (preset !== 'custom')
       return [...DETAIL_METRIC_CARD_PRESETS[preset]]
 
@@ -1163,10 +1034,9 @@ const useAppStore = defineStore('app', () => {
     if (typeof settings.chartDashboardPreset !== 'string')
       return parseChartDashboardTemplate(settings.chartDashboardTemplate)
 
-    const preset = parseChartDashboardPreset(settings.chartDashboardPreset)
+    const preset = themePresets.chartDashboardPreset.parse(settings.chartDashboardPreset)
     if (preset === 'advanced')
       return parseChartDashboardTemplate(settings.chartDashboardTemplate)
-
     if (preset === 'custom') {
       // 旧版托管设置使用 7 个独立卡位，升级后优先保留原有顺序。
       const slotKeys = parseChartDashboardSlots(settings)
@@ -1315,6 +1185,8 @@ const useAppStore = defineStore('app', () => {
     isBeijingDaytime,
     isDark,
     resolvedThemeMode,
+    managedLanguage,
+    languagePreference,
     lang,
     nodeSelectedGroup,
     favoriteNodeIds,

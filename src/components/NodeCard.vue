@@ -77,7 +77,7 @@ const memStatus = computed(() => getStatus(memPercentage.value))
 const swapTooltip = computed(() => {
   const used = formatBytes(Math.max(0, props.node.swap ?? 0))
   const total = Math.max(0, props.node.swap_total ?? 0)
-  return total > 0 ? t('Swap 已用 {used} / 总计 {total}', { used, total: formatBytes(total) }) : t('Swap 已用 {used}', { used })
+  return total > 0 ? t('nodes.swapUsage', { used, total: formatBytes(total) }) : t('nodes.swapUsed', { used })
 })
 const diskPercentage = computed(() => getDiskPercentage(props.node))
 const diskStatus = computed(() => getStatus(diskPercentage.value))
@@ -99,7 +99,7 @@ const nodeMessageTooltip = computed(() => {
   const message = nodeMessage.value
   if (!message)
     return ''
-  const updatedAt = props.node.status_updated_at ? `\n${t('更新时间：{time}', { time: formatDateTime(props.node.status_updated_at) })}` : ''
+  const updatedAt = props.node.status_updated_at ? `\n${t('nodes.updated', { time: formatDateTime(props.node.status_updated_at) })}` : ''
   return `${message}${updatedAt}`
 })
 
@@ -134,14 +134,14 @@ const showPrice = computed(() => appStore.privateFeaturesAllowed || !appStore.hi
 
 const uptimeDaysText = computed(() => {
   const days = getUptimeDays(props.node.uptime)
-  return days === 1 ? t('在线 1 天') : t('在线 {days} 天', { days })
+  return t('nodes.daysOnline', { days })
 })
 
 const priceText = computed(() => {
   const node = props.node
   if (node.price === 0 || !showPrice.value)
     return ''
-  return formatPriceWithCycle(node.price, node.billing_cycle, node.currency, appStore.lang)
+  return formatPriceWithCycle(node.price, node.billing_cycle, node.currency)
 })
 
 // 第三列：剩余天数（始终） + 剩余价值（仅在允许显示金额时），带图标与相邻列对齐
@@ -160,18 +160,18 @@ const remainingInfoTags = computed<RemainingInfoTag[]>(() => {
     items.push({ icon: 'tabler:calendar-stats', text: '-', className: expiryClass })
   }
   else if (status === 'expired') {
-    items.push({ icon: 'tabler:calendar-stats', text: t('已过期'), className: expiryClass })
+    items.push({ icon: 'tabler:calendar-stats', text: t('common.expired'), className: expiryClass })
   }
   else if (status === 'long_term') {
-    items.push({ icon: 'tabler:calendar-stats', text: t('长期'), className: expiryClass })
+    items.push({ icon: 'tabler:calendar-stats', text: t('common.longTerm'), className: expiryClass })
   }
   else {
-    items.push({ icon: 'tabler:calendar-stats', text: t('剩余{days}天', { days }), className: expiryClass })
+    items.push({ icon: 'tabler:calendar-stats', text: t('nodes.daysLeftShort', { days }), className: expiryClass })
   }
 
   if (showPrice.value) {
     const text = isFreePrice(node.price)
-      ? t('无')
+      ? t('common.unavailable')
       : formatCurrencyValue(getRemainingValue(node.price, node.billing_cycle, node.expired_at), node.currency)
     items.push({ icon: 'tabler:coins', text })
   }
@@ -203,7 +203,7 @@ function hasFlag(): boolean {
     :class="[!props.node.online && '!shadow-destructive/30']"
     role="button"
     tabindex="0"
-    :aria-label="t('查看节点 {name} 详情', { name: props.node.name })"
+    :aria-label="t('nodes.viewDetails', { name: props.node.name })"
     @click="emit('click')"
     @keydown="handleKeyboardOpen"
   >
@@ -230,7 +230,7 @@ function hasFlag(): boolean {
           class="inline-flex shrink-0 text-amber-500"
           content-class="w-56 whitespace-pre-line leading-snug text-left"
         >
-          <Icon icon="tabler:alert-triangle-filled" width="14" height="14" :aria-label="t('节点消息')" />
+          <Icon icon="tabler:alert-triangle-filled" width="14" height="14" :aria-label="t('nodes.message')" />
         </DataTooltip>
       </div>
     </template>
@@ -242,8 +242,8 @@ function hasFlag(): boolean {
           type="button"
           class="inline-flex size-5 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-slate-500/10 hover:text-amber-500"
           :class="isFavorite && 'text-amber-500'"
-          :aria-label="t(isFavorite ? '取消收藏 {name}' : '收藏 {name}', { name: props.node.name })"
-          :title="t(isFavorite ? '取消收藏' : '收藏节点')"
+          :aria-label="t(isFavorite ? 'nodes.unfavorite' : 'nodes.favorite', { name: props.node.name })"
+          :title="t(isFavorite ? 'common.unfavorite' : 'common.favorite')"
           @click.stop="toggleFavorite"
           @keydown.stop
         >
@@ -295,7 +295,7 @@ function hasFlag(): boolean {
               content-class="whitespace-nowrap px-2 py-1 left-auto right-0 translate-x-0"
             >
               <div class="flex justify-between text-xs">
-                <span class="inline-flex items-center text-emerald-500" role="img" :aria-label="t('内存')">
+                <span class="inline-flex items-center text-emerald-500" role="img" :aria-label="t('common.memory')">
                   <Icon :icon="NODE_METRIC_ICONS.memory" data-node-metric-icon="memory" width="12" height="12" aria-hidden="true" />
                 </span>
                 <span class="tabular-nums font-medium">{{ memPercentage.toFixed(1) }}%</span>
@@ -312,7 +312,7 @@ function hasFlag(): boolean {
             <div class="flex justify-between text-xs">
               <span class="inline-flex min-w-0 items-center gap-1 text-muted-foreground">
                 <Icon :icon="NODE_METRIC_ICONS.traffic" data-node-metric-icon="traffic" width="12" height="12" class="shrink-0 text-violet-500" aria-hidden="true" />
-                <span class="truncate">{{ t('流量') }}</span>
+                <span class="truncate">{{ t('common.traffic') }}</span>
               </span>
               <span class="tabular-nums font-medium" :class="trafficPercentageClass">
                 {{ hasTrafficLimit(props.node) ? `${trafficUsedPercentage.toFixed(1)}%` : '∞' }}
@@ -358,7 +358,7 @@ function hasFlag(): boolean {
             <div class="flex justify-between gap-1 text-xs">
               <span class="inline-flex min-w-0 items-center gap-1 text-muted-foreground">
                 <Icon :icon="NODE_METRIC_ICONS.memory" data-node-metric-icon="memory" width="13" height="13" class="shrink-0 text-emerald-500" aria-hidden="true" />
-                <span class="truncate">{{ t('内存') }}</span>
+                <span class="truncate">{{ t('common.memory') }}</span>
               </span>
               <span class="shrink-0 tabular-nums font-medium">{{ memPercentage.toFixed(1) }}%</span>
             </div>
@@ -373,7 +373,7 @@ function hasFlag(): boolean {
             <div class="flex justify-between gap-1 text-xs">
               <span class="inline-flex min-w-0 items-center gap-1 text-muted-foreground">
                 <Icon :icon="NODE_METRIC_ICONS.disk" data-node-metric-icon="disk" width="13" height="13" class="shrink-0 text-orange-500" aria-hidden="true" />
-                <span class="truncate">{{ t('硬盘') }}</span>
+                <span class="truncate">{{ t('common.disk') }}</span>
               </span>
               <span class="shrink-0 tabular-nums font-medium">{{ diskPercentage.toFixed(1) }}%</span>
             </div>
@@ -388,7 +388,7 @@ function hasFlag(): boolean {
             <div class="flex justify-between gap-1 text-xs">
               <span class="inline-flex min-w-0 items-center gap-1 text-muted-foreground">
                 <Icon :icon="NODE_METRIC_ICONS.traffic" data-node-metric-icon="traffic" width="13" height="13" class="shrink-0 text-violet-500" aria-hidden="true" />
-                <span class="truncate">{{ t('流量') }}</span>
+                <span class="truncate">{{ t('common.traffic') }}</span>
               </span>
               <span class="shrink-0 tabular-nums font-medium" :class="trafficPercentageClass">
                 {{ hasTrafficLimit(props.node) ? `${trafficUsedPercentage.toFixed(1)}%` : '∞' }}
@@ -464,11 +464,11 @@ function hasFlag(): boolean {
             class="group/panel relative flex flex-col rounded-lg bg-slate-500/5"
             :class="[nodeCardPingPanelClass, nodeCardPanelClass, !props.node.online ? 'blur-xs opacity-50' : '']"
             :title="latencyPanelTooltip"
-            :aria-label="t('{name} 延迟监测', { name: props.node.name })"
+            :aria-label="t('nodes.monitorLatency', { name: props.node.name })"
             @click.stop="emit('pingClick')"
           >
             <div class="flex items-center justify-between text-[11px] leading-none">
-              <span class="text-muted-foreground">{{ t('延迟') }}</span>
+              <span class="text-muted-foreground">{{ t('common.latency') }}</span>
               <span class="font-medium">{{ latencyDisplay }}</span>
             </div>
             <div
@@ -493,11 +493,11 @@ function hasFlag(): boolean {
             class="group/panel relative flex flex-col rounded-lg bg-slate-500/5"
             :class="[nodeCardPingPanelClass, nodeCardPanelClass, !props.node.online ? 'blur-xs opacity-50' : '']"
             :title="lossPanelTooltip"
-            :aria-label="t('{name} 丢包监测', { name: props.node.name })"
+            :aria-label="t('nodes.monitorLoss', { name: props.node.name })"
             @click.stop="emit('pingClick')"
           >
             <div class="flex items-center justify-between text-[11px] leading-none">
-              <span class="text-muted-foreground">{{ t('丢包') }}</span>
+              <span class="text-muted-foreground">{{ t('common.loss') }}</span>
               <span class="font-medium">{{ lossDisplay }}</span>
             </div>
             <div
@@ -535,7 +535,7 @@ function hasFlag(): boolean {
           class="absolute inset-0 flex flex-col items-center justify-center z-10 rounded-xl bg-white/20 dark:bg-black/20 backdrop-blur-[2px]"
         >
           <div class="text-sm font-semibold text-destructive">
-            {{ t('离线') }}
+            {{ t('common.offline') }}
           </div>
           <div class="text-[11px] text-muted-foreground mt-1">
             {{ offlineTime }}

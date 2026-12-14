@@ -41,7 +41,7 @@ export function useNodeGeoClusters(options: UseNodeGeoClustersOptions = {}) {
     if (geo && Number.isFinite(geo.lat) && Number.isFinite(geo.lng)) {
       const code = (geo.countryCode || regionCode || '').toUpperCase()
       const citySlug = encodeURIComponent((geo.city?.trim() || `${geo.lat.toFixed(2)},${geo.lng.toFixed(2)}`).normalize('NFKC').toLowerCase())
-      const city = appStore.lang === 'en-US' ? geo.city?.trim() : formatCityNameZh(geo.city)
+      const city = appStore.lang.startsWith('zh') ? formatCityNameZh(geo.city) : geo.city?.trim()
       const label = city || getRegionDisplayName(node.region) || getRegionDisplayName(code) || ''
       return {
         id: `${(code || 'xx').toLowerCase()}-${citySlug || 'city'}`,

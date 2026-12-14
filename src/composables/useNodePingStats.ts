@@ -370,7 +370,7 @@ async function loadSharedPingRecords(entry: SharedPingRecordsEntry, hours: numbe
       entry.lastFetchedAt = Date.now()
     }
     catch (err) {
-      entry.error.value = err instanceof Error ? err.message : t('获取 Ping 历史失败')
+      entry.error.value = t('ping.historyFailed')
       throw err
     }
     finally {
@@ -784,9 +784,9 @@ export function useNodePingStats(
       try {
         await loadSharedPingRecords(entry, hours, maxCount, nodeUuid)
       }
-      catch (err) {
+      catch {
         if (!cancelled && shouldShowLoading)
-          error.value = () => err instanceof Error ? err.message : t('获取 Ping 历史失败')
+          error.value = () => t('ping.historyFailed')
       }
       finally {
         if (!cancelled)

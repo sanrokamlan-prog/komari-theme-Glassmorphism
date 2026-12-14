@@ -101,11 +101,11 @@ function formatLoad(value: number): string {
 }
 
 function formatStatus(online: boolean): string {
-  return online ? '在线' : '离线'
+  return t(online ? 'common.online' : 'common.offline')
 }
 
 function formatLimit(bytes: number): string {
-  return bytes > 0 ? formatBytes(bytes) : '无限制'
+  return bytes > 0 ? formatBytes(bytes) : t('tools.unlimited')
 }
 
 function formatDate(value: string): string {
@@ -117,7 +117,7 @@ function formatUptime(seconds: number): string {
 }
 
 function formatBillingCycle(days: number): string {
-  return days > 0 ? `${days} 天` : '-'
+  return days > 0 ? t('common.days', { days }) : '-'
 }
 
 function formatPrice(row: SnapshotRow): string {
@@ -205,45 +205,45 @@ const totalMemoryBytes = computed(() => props.nodes.reduce((sum, node) => sum + 
 const totalDiskBytes = computed(() => props.nodes.reduce((sum, node) => sum + (node.disk_total || 0), 0))
 const totalMonthlyCostCNY = computed(() => rows.value.reduce((sum, row) => sum + row.monthlyCostCNY, 0))
 
-const csvColumns: CsvColumn[] = [
-  { label: '节点 ID', value: row => row.uuid },
-  { label: '节点名称', value: row => row.name },
-  { label: '状态', value: row => formatStatus(row.online) },
-  { label: '分组', value: row => row.group || '-' },
-  { label: '地区', value: row => row.region || '-' },
-  { label: 'IPv4', value: row => row.ipv4 || '-' },
-  { label: 'IPv6', value: row => row.ipv6 || '-' },
-  { label: '服务商', value: row => row.provider || '-' },
-  { label: 'ASN', value: row => row.asn || '-' },
-  { label: '组织', value: row => row.org || '-' },
-  { label: '系统', value: row => row.os || '-' },
-  { label: '架构', value: row => row.arch || '-' },
-  { label: '虚拟化', value: row => row.virtualization || '-' },
-  { label: 'CPU 型号', value: row => row.cpuName || '-' },
-  { label: 'CPU 核心', value: row => row.cpuCores },
-  { label: 'CPU 使用率', value: row => formatPercent(row.cpuUsage) },
-  { label: '1 分钟负载', value: row => formatLoad(row.load1) },
-  { label: '内存使用', value: row => formatBytes(row.memoryUsedBytes) },
-  { label: '内存总量', value: row => formatBytes(row.memoryTotalBytes) },
-  { label: '内存使用率', value: row => formatPercent(getPercent(row.memoryUsedBytes, row.memoryTotalBytes)) },
-  { label: '硬盘使用', value: row => formatBytes(row.diskUsedBytes) },
-  { label: '硬盘总量', value: row => formatBytes(row.diskTotalBytes) },
-  { label: '硬盘使用率', value: row => formatPercent(getPercent(row.diskUsedBytes, row.diskTotalBytes)) },
-  { label: '流量使用', value: row => formatBytes(row.trafficUsedBytes) },
-  { label: '流量限额', value: row => formatLimit(row.trafficLimitBytes) },
-  { label: '流量使用率', value: row => row.trafficLimitBytes > 0 ? formatPercent(row.trafficUsedPercent) : '无限制' },
-  { label: '实时上行', value: row => formatSpeed(row.netOutBytesPerSecond) },
-  { label: '实时下行', value: row => formatSpeed(row.netInBytesPerSecond) },
-  { label: '运行时间', value: row => formatUptime(row.uptimeSeconds) },
-  { label: '价格', value: row => formatPrice(row) },
-  { label: '计费周期', value: row => formatBillingCycle(row.billingCycleDays) },
-  { label: '月成本', value: row => formatMonthlyCost(row) },
-  { label: '每核月成本', value: row => formatValueCost(getCostPerCore(row)) },
-  { label: '每 GB 内存月成本', value: row => formatValueCost(getCostPerMemoryGb(row)) },
-  { label: '每 GB 流量月成本', value: row => formatValueCost(getCostPerTrafficGb(row)) },
-  { label: '到期时间', value: row => formatDate(row.expiredAt) },
-  { label: '标签', value: row => row.tags || '-' },
-]
+const csvColumns = computed<CsvColumn[]>(() => [
+  { label: t('exports.nodeId'), value: row => row.uuid },
+  { label: t('exports.nodeName'), value: row => row.name },
+  { label: t('exports.status'), value: row => formatStatus(row.online) },
+  { label: t('exports.group'), value: row => row.group || '-' },
+  { label: t('exports.region'), value: row => row.region || '-' },
+  { label: t('exports.ipv4'), value: row => row.ipv4 || '-' },
+  { label: t('exports.ipv6'), value: row => row.ipv6 || '-' },
+  { label: t('exports.provider'), value: row => row.provider || '-' },
+  { label: t('exports.asn'), value: row => row.asn || '-' },
+  { label: t('exports.organization'), value: row => row.org || '-' },
+  { label: t('exports.system'), value: row => row.os || '-' },
+  { label: t('exports.architecture'), value: row => row.arch || '-' },
+  { label: t('exports.virtualization'), value: row => row.virtualization || '-' },
+  { label: t('exports.cpuModel'), value: row => row.cpuName || '-' },
+  { label: t('exports.cpuCores'), value: row => row.cpuCores },
+  { label: t('exports.cpuUsage'), value: row => formatPercent(row.cpuUsage) },
+  { label: t('exports.load'), value: row => formatLoad(row.load1) },
+  { label: t('exports.memoryUsed'), value: row => formatBytes(row.memoryUsedBytes) },
+  { label: t('exports.memoryTotal'), value: row => formatBytes(row.memoryTotalBytes) },
+  { label: t('exports.memoryUsage'), value: row => formatPercent(getPercent(row.memoryUsedBytes, row.memoryTotalBytes)) },
+  { label: t('exports.diskUsed'), value: row => formatBytes(row.diskUsedBytes) },
+  { label: t('exports.diskTotal'), value: row => formatBytes(row.diskTotalBytes) },
+  { label: t('exports.diskUsage'), value: row => formatPercent(getPercent(row.diskUsedBytes, row.diskTotalBytes)) },
+  { label: t('exports.trafficUsed'), value: row => formatBytes(row.trafficUsedBytes) },
+  { label: t('exports.trafficLimit'), value: row => formatLimit(row.trafficLimitBytes) },
+  { label: t('exports.trafficUsage'), value: row => row.trafficLimitBytes > 0 ? formatPercent(row.trafficUsedPercent) : t('tools.unlimited') },
+  { label: t('exports.upload'), value: row => formatSpeed(row.netOutBytesPerSecond) },
+  { label: t('exports.download'), value: row => formatSpeed(row.netInBytesPerSecond) },
+  { label: t('exports.uptime'), value: row => formatUptime(row.uptimeSeconds) },
+  { label: t('exports.price'), value: row => formatPrice(row) },
+  { label: t('exports.billingCycle'), value: row => formatBillingCycle(row.billingCycleDays) },
+  { label: t('exports.monthlyCost'), value: row => formatMonthlyCost(row) },
+  { label: t('exports.perCore'), value: row => formatValueCost(getCostPerCore(row)) },
+  { label: t('exports.perMemory'), value: row => formatValueCost(getCostPerMemoryGb(row)) },
+  { label: t('exports.perTraffic'), value: row => formatValueCost(getCostPerTrafficGb(row)) },
+  { label: t('exports.expiry'), value: row => formatDate(row.expiredAt) },
+  { label: t('exports.tags'), value: row => row.tags || '-' },
+])
 
 function yieldToBrowser(): Promise<void> {
   return new Promise((resolve) => {
@@ -307,7 +307,7 @@ function buildJsonNode(row: SnapshotRow) {
       traffic: {
         used: formatBytes(row.trafficUsedBytes),
         limit: formatLimit(row.trafficLimitBytes),
-        usage: row.trafficLimitBytes > 0 ? formatPercent(row.trafficUsedPercent) : '无限制',
+        usage: row.trafficLimitBytes > 0 ? formatPercent(row.trafficUsedPercent) : t('tools.unlimited'),
       },
       network: {
         upload: formatSpeed(row.netOutBytesPerSecond),
@@ -332,7 +332,7 @@ function buildJsonNode(row: SnapshotRow) {
 async function verifySnapshotExportPermission(): Promise<boolean> {
   const granted = await appStore.requireLoginPermission('snapshotExport', { force: true })
   if (!granted) {
-    window.$message?.warning(t('登录状态已过期，请重新登录后导出快照。'))
+    window.$message?.warning(t('tools.exportExpired'))
     return false
   }
 
@@ -340,7 +340,7 @@ async function verifySnapshotExportPermission(): Promise<boolean> {
     return true
 
   if (exportPasswordInput.value !== appStore.exportSecondaryPassword) {
-    window.$message?.warning(t('导出二级密码错误。'))
+    window.$message?.warning(t('tools.incorrectPassword'))
     return false
   }
 
@@ -406,7 +406,7 @@ async function exportCsv(): Promise<void> {
     const exportRows = await buildRowsAsync()
     downloadText(
       `komari-snapshot-${Date.now()}.csv`,
-      await buildSnapshotCsvAsync(csvColumns, exportRows, yieldToBrowser),
+      await buildSnapshotCsvAsync(csvColumns.value, exportRows, yieldToBrowser),
       'text/csv;charset=utf-8',
       { bom: true },
     )
@@ -429,13 +429,13 @@ async function exportCsv(): Promise<void> {
     <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          {{ t('导出节点') }}
+          {{ t('tools.exportNodes') }}
         </div>
         <div class="mt-1 text-2xl font-bold">
           {{ props.nodes.length }}
         </div>
         <div class="mt-1 text-[11px] text-muted-foreground">
-          {{ t('在线 {online} / 离线 {offline}', { online: onlineCount, offline: props.nodes.length - onlineCount }) }}
+          {{ t('tools.availabilityCount', { online: onlineCount, offline: props.nodes.length - onlineCount }) }}
         </div>
       </CardX>
       <CardX size="small" class="border-none bg-background/50">
@@ -446,29 +446,29 @@ async function exportCsv(): Promise<void> {
           {{ totalCpuCores }}
         </div>
         <div class="mt-1 text-[11px] text-muted-foreground">
-          {{ t('核心合计') }}
+          {{ t('tools.totalCores') }}
         </div>
       </CardX>
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          {{ t('内存 / 硬盘') }}
+          {{ t('tools.memoryDisk') }}
         </div>
         <div class="mt-1 text-lg font-bold">
           {{ formatBytes(totalMemoryBytes) }} / {{ formatBytes(totalDiskBytes) }}
         </div>
         <div class="mt-1 text-[11px] text-muted-foreground">
-          {{ t('规格合计') }}
+          {{ t('tools.capacity') }}
         </div>
       </CardX>
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          {{ t('月成本') }}
+          {{ t('common.monthlyCost') }}
         </div>
         <div class="mt-1 text-2xl font-bold">
           {{ financeHelper.formatFinanceAmount(totalMonthlyCostCNY, 'CNY').symbol }}{{ financeHelper.formatFinanceAmount(totalMonthlyCostCNY, 'CNY').value }}
         </div>
         <div class="mt-1 text-[11px] text-muted-foreground">
-          {{ t('CNY 估算') }}
+          {{ t('tools.estimateCurrency') }}
         </div>
       </CardX>
     </div>
@@ -477,33 +477,33 @@ async function exportCsv(): Promise<void> {
       <template #header>
         <div>
           <div class="font-semibold">
-            {{ t('当前数据快照导出') }}
+            {{ t('tools.snapshot') }}
           </div>
           <div class="text-xs text-muted-foreground">
-            {{ t('导出当前已加载的可见节点规格、状态、成本、厂商和 ASN 信息。') }}
+            {{ t('tools.snapshotHint') }}
           </div>
         </div>
       </template>
       <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div class="space-y-2 text-sm text-muted-foreground">
-          <div>{{ t('JSON 按节点分组并保留人类可读单位；CSV 使用中文表头、性价比指标和 UTF-8 BOM，直接用 Excel 打开不应乱码。') }}</div>
+          <div>{{ t('tools.jsonHint') }}</div>
           <Input
             v-if="appStore.exportSecondaryPassword"
             v-model="exportPasswordInput"
             type="password"
             autocomplete="off"
-            :placeholder="t('导出二级密码')"
+            :placeholder="t('tools.password')"
             class="max-w-xs border-none bg-background/60"
           />
         </div>
         <div class="flex gap-2">
           <Button variant="outline" class="bg-background/60" :disabled="Boolean(exporting)" @click="exportJson">
             <Icon :icon="exporting === 'json' ? 'tabler:loader-2' : 'tabler:braces'" width="14" height="14" :class="exporting === 'json' && 'animate-spin'" />
-            {{ exporting === 'json' ? t('导出中') : t('导出 JSON') }}
+            {{ exporting === 'json' ? t('tools.exporting') : t('tools.exportJson') }}
           </Button>
           <Button variant="outline" class="bg-background/60" :disabled="Boolean(exporting)" @click="exportCsv">
             <Icon :icon="exporting === 'csv' ? 'tabler:loader-2' : 'tabler:file-spreadsheet'" width="14" height="14" :class="exporting === 'csv' && 'animate-spin'" />
-            {{ exporting === 'csv' ? t('导出中') : t('导出 CSV') }}
+            {{ exporting === 'csv' ? t('tools.exporting') : t('tools.exportCsv') }}
           </Button>
         </div>
       </div>
@@ -512,29 +512,29 @@ async function exportCsv(): Promise<void> {
     <CardX class="border-none bg-background/50" content-class="overflow-x-auto">
       <template #header>
         <div class="font-semibold">
-          {{ t('导出预览') }}
+          {{ t('tools.preview') }}
         </div>
       </template>
       <table class="min-w-[900px] w-full text-left text-sm">
         <thead class="text-xs text-muted-foreground">
           <tr class="border-b border-border/60">
             <th class="px-2 py-2 font-medium">
-              {{ t('节点') }}
+              {{ t('common.node') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              {{ t('状态') }}
+              {{ t('common.status') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              {{ t('厂商 / ASN') }}
+              {{ t('tools.providerAsn') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              {{ t('规格') }}
+              {{ t('tools.specs') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              {{ t('资源') }}
+              {{ t('tools.usage') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              {{ t('月成本') }}
+              {{ t('common.monthlyCost') }}
             </th>
           </tr>
         </thead>
@@ -544,16 +544,16 @@ async function exportCsv(): Promise<void> {
               {{ row.name }}
             </td>
             <td class="px-2 py-3" :class="row.online ? 'text-success' : 'text-destructive'">
-              {{ row.online ? t('在线') : t('离线') }}
+              {{ row.online ? t('common.online') : t('common.offline') }}
             </td>
             <td class="px-2 py-3 text-xs text-muted-foreground">
               {{ row.provider || '-' }}<br>{{ row.asn || row.org || '-' }}
             </td>
             <td class="px-2 py-3 text-xs text-muted-foreground">
-              {{ row.cpuCores }} {{ t('核') }} · {{ formatBytes(row.memoryTotalBytes) }} · {{ formatBytes(row.diskTotalBytes) }}
+              {{ row.cpuCores }} {{ t('tools.cores') }} · {{ formatBytes(row.memoryTotalBytes) }} · {{ formatBytes(row.diskTotalBytes) }}
             </td>
             <td class="px-2 py-3 text-xs text-muted-foreground">
-              CPU {{ formatPercent(row.cpuUsage) }} · {{ t('流量') }} {{ row.trafficLimitBytes > 0 ? formatPercent(row.trafficUsedPercent) : t('无限制') }}
+              CPU {{ formatPercent(row.cpuUsage) }} · {{ t('common.traffic') }} {{ row.trafficLimitBytes > 0 ? formatPercent(row.trafficUsedPercent) : t('tools.unlimited') }}
             </td>
             <td class="px-2 py-3 tabular-nums">
               {{ formatMonthlyCost(row) }}
@@ -562,7 +562,7 @@ async function exportCsv(): Promise<void> {
         </tbody>
       </table>
       <div v-if="rows.length > 20" class="pt-3 text-xs text-muted-foreground">
-        {{ t('仅预览前 20 条，导出文件包含全部 {count} 条。', { count: rows.length }) }}
+        {{ t('tools.previewLimit', { count: rows.length }) }}
       </div>
     </CardX>
   </div>

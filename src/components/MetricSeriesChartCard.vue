@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import dayjs from 'dayjs'
 import { computed } from 'vue'
 import VChart from 'vue-echarts'
 import { CardX } from '@/components/ui/card-x'
 import { METRIC_CHART_GRID, METRIC_CHART_LEGEND } from '@/constants/chart'
-import { locale } from '@/i18n'
+import { formatChartTime, locale } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { getMetricChartTheme } from '@/utils/chartPalette'
 import { formatBytes } from '@/utils/helper'
@@ -105,7 +104,7 @@ const chartOption = computed(() => ({
         return `<div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:${item.color};flex:none"></span><span>${escapePingTooltip(item.seriesName)}</span><strong style="margin-left:auto;padding-left:12px">${formatMetricValue(item.data?.[1], kind)}</strong></div>`
       }).join('')
       const time = items[0]?.data?.[0]
-      const timeLabel = locale.value === 'en-US' && time ? dayjs(time).format('MM/DD/YYYY HH:mm:ss') : items[0]?.axisValueLabel ?? ''
+      const timeLabel = time ? formatChartTime(time, true) : items[0]?.axisValueLabel ?? ''
       return `<div style="margin-bottom:6px;color:var(--color-muted-foreground)">${escapePingTooltip(timeLabel)}</div><div style="display:flex;flex-direction:column;gap:4px">${rows}</div>`
     },
   },
@@ -124,7 +123,7 @@ const chartOption = computed(() => ({
       fontSize: 11,
       margin: 12,
       hideOverlap: true,
-      formatter: locale.value === 'en-US' ? (value: number) => dayjs(value).format('M/D HH:mm') : undefined,
+      formatter: (value: number) => formatChartTime(value),
     },
     splitLine: { show: false },
   },

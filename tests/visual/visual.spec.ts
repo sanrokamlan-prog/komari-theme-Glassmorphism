@@ -102,22 +102,23 @@ test('home mini card metric icons remain accessible', async ({ page }) => {
   await expect(card.getByRole('img', { name: '内存' })).toBeVisible()
 })
 
-test('node card expiry uses red through 5 days and yellow through 10 days', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await installKomariFixture(page, { expiryThresholds: true, hideEarth: true })
-  await openStablePage(page)
+for (const [statusPageLanguage, critical, warning] of [
+  ['zh-CN', '剩余5天', '剩余10天'],
+  ['en-US', '5d left', '10d left'],
+]) {
+  test(`node card expiry uses red through 5 days and yellow through 10 days in ${statusPageLanguage}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await installKomariFixture(page, { expiryThresholds: true, hideEarth: true, themeSettingsOverrides: { statusPageLanguage } })
+    await openStablePage(page)
 
-  const criticalCard = page.getByRole('button', { name: '查看节点 主控-洛杉矶 详情' })
-  const warningCard = page.getByRole('button', { name: '查看节点 香港边缘节点-超长名称布局测试 详情' })
-  await expect(criticalCard.getByText('剩余5天', { exact: true }).locator('..')).toHaveClass(/text-destructive/)
-  await expect(warningCard.getByText('剩余10天', { exact: true }).locator('..')).toHaveClass(/text-warning/)
-
-  await page.getByRole('button', { name: 'English', exact: true }).click()
-  const criticalEnglish = page.getByRole('button', { name: 'View details for 主控-洛杉矶', exact: true })
-  const warningEnglish = page.getByRole('button', { name: 'View details for 香港边缘节点-超长名称布局测试', exact: true })
-  await expect(criticalEnglish.getByText('5d left', { exact: true }).locator('..')).toHaveClass(/text-destructive/)
-  await expect(warningEnglish.getByText('10d left', { exact: true }).locator('..')).toHaveClass(/text-warning/)
-})
+    const card = (name: string) => page.getByRole('button', {
+      name: statusPageLanguage === 'zh-CN' ? `查看节点 ${name} 详情` : `View details for ${name}`,
+      exact: true,
+    })
+    await expect(card('主控-洛杉矶').getByText(critical, { exact: true }).locator('..')).toHaveClass(/text-destructive/)
+    await expect(card('香港边缘节点-超长名称布局测试').getByText(warning, { exact: true }).locator('..')).toHaveClass(/text-warning/)
+  })
+}
 
 test('free node pricing stays semantic across home, finance, and detail', async ({ page }) => {
   const freeNodeName = '主控-洛杉矶'

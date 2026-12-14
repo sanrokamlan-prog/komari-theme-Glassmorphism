@@ -363,7 +363,7 @@ class InitManager {
 
     // 首次失败时显示提示
     if (attempts === 0) {
-      window.$message?.error(t('WebSocket 建立失败，正在尝试重连。'))
+      window.$message?.error(t('home.reconnecting'))
     }
 
     const nextAttempts = attempts + 1
@@ -403,7 +403,7 @@ class InitManager {
     client.close()
 
     // 显示提示
-    window.$message?.warning(t('WebSocket 无法连接，尝试回落 POST 模式。'))
+    window.$message?.warning(t('home.httpFallback'))
   }
 
   private isDocumentHidden(): boolean {

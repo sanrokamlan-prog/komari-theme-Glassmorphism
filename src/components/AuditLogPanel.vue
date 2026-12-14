@@ -41,7 +41,7 @@ const logView = ref<AuditView>('all')
 const loading = ref(false)
 const exporting = ref<'json' | 'csv' | null>(null)
 const updatingVisitorAudit = ref(false)
-const error = ref<MessageKey | Error | null>(null)
+const error = ref<MessageKey | null>(null)
 let requestId = 0
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / limit.value)))
@@ -49,10 +49,10 @@ const pageStart = computed(() => total.value === 0 ? 0 : (page.value - 1) * limi
 const pageEnd = computed(() => Math.min(total.value, page.value * limit.value))
 const visitorAuditStatus = computed(() => {
   if (!appStore.visitorAuditSupported)
-    return { icon: 'tabler:clock-pause', tone: 'text-warning', text: t('当前核心尚未发布访客审计接口；升级到包含 PR #602 的版本后自动启用此视图。') }
+    return { icon: 'tabler:clock-pause', tone: 'text-warning', text: t('tools.auditUnavailable') }
   if (!appStore.visitorAuditEnabled)
-    return { icon: 'tabler:shield-off', tone: 'text-warning', text: t('核心已支持访客审计，但 visitor_audit_enabled 当前关闭。已有记录仍可查看。') }
-  return { icon: 'tabler:shield-check', tone: 'text-success', text: t('访客审计已启用；IP 与 User-Agent 由服务端可信记录，前端只提交受限操作摘要。') }
+    return { icon: 'tabler:shield-off', tone: 'text-warning', text: t('tools.auditPaused') }
+  return { icon: 'tabler:shield-check', tone: 'text-success', text: t('tools.auditEnabled') }
 })
 
 function buildAuditLogRow(log: AuditLogEntry, localize = true): AuditLogRow {
@@ -75,24 +75,24 @@ function buildAuditLogRow(log: AuditLogEntry, localize = true): AuditLogRow {
 
 const rows = computed<AuditLogRow[]>(() => logs.value.map(log => buildAuditLogRow(log)))
 
-const auditCsvColumns: Array<SnapshotCsvColumn<AuditLogRow>> = [
-  { label: '日志 ID', value: row => row.log.id },
-  { label: '时间', value: row => row.log.time },
-  { label: '来源 IP', value: row => row.log.ip || '-' },
-  { label: '用户 UUID', value: row => row.log.uuid || '-' },
-  { label: '会话 ID', value: row => row.sessionId || '-' },
-  { label: '日志类型', value: row => row.log.msg_type || '-' },
-  { label: '访客事件', value: row => row.visitor?.event || '-' },
-  { label: '路径', value: row => row.visitor?.path || '-' },
-  { label: '路由', value: row => row.visitor?.route || '-' },
-  { label: '目标', value: row => row.visitor?.target || '-' },
-  { label: 'User-Agent', value: row => row.visitor?.userAgent || '-' },
-  { label: '客户端摘要', value: row => row.userAgentSummary || '-' },
-  { label: '站点指纹', value: row => row.fingerprintId || '-' },
-  { label: 'WebRTC 指纹', value: row => row.webRtcFingerprintId || '-' },
-  { label: '访客详情', value: row => row.visitor ? JSON.stringify(row.visitor.detail) : '-' },
-  { label: '原始日志', value: row => row.log.message || '-' },
-]
+const auditCsvColumns = computed<Array<SnapshotCsvColumn<AuditLogRow>>>(() => [
+  { label: t('exports.logId'), value: row => row.log.id },
+  { label: t('exports.time'), value: row => row.log.time },
+  { label: t('exports.sourceIp'), value: row => row.log.ip || '-' },
+  { label: t('exports.userId'), value: row => row.log.uuid || '-' },
+  { label: t('exports.sessionId'), value: row => row.sessionId || '-' },
+  { label: t('exports.logType'), value: row => row.log.msg_type || '-' },
+  { label: t('exports.visitorEvent'), value: row => row.visitor?.event || '-' },
+  { label: t('exports.path'), value: row => row.visitor?.path || '-' },
+  { label: t('exports.route'), value: row => row.visitor?.route || '-' },
+  { label: t('exports.target'), value: row => row.visitor?.target || '-' },
+  { label: t('exports.userAgent'), value: row => row.visitor?.userAgent || '-' },
+  { label: t('exports.client'), value: row => row.userAgentSummary || '-' },
+  { label: t('exports.siteFingerprint'), value: row => row.fingerprintId || '-' },
+  { label: t('exports.rtcFingerprint'), value: row => row.webRtcFingerprintId || '-' },
+  { label: t('exports.visitorDetails'), value: row => row.visitor ? JSON.stringify(row.visitor.detail) : '-' },
+  { label: t('exports.rawLog'), value: row => row.log.message || '-' },
+])
 
 function formatLogTime(time: string): string {
   return formatDateTime(time)
@@ -132,11 +132,11 @@ function yieldToBrowser(): Promise<void> {
 async function verifyAuditExportPermission(view: AuditView): Promise<boolean> {
   const granted = await appStore.requireLoginPermission('auditLog', { force: true })
   if (!granted) {
-    window.$message?.warning(t('登录状态已过期，请重新登录后导出审计日志。'))
+    window.$message?.warning(t('tools.auditExportExpired'))
     return false
   }
   if (view === 'visitor' && !appStore.visitorAuditSupported) {
-    window.$message?.warning(t('当前核心尚未支持访客审计筛选。'))
+    window.$message?.warning(t('tools.visitorUnsupported'))
     return false
   }
   return true
@@ -225,7 +225,7 @@ async function exportAudit(format: 'json' | 'csv'): Promise<void> {
       downloadText(`komari-audit-${filterName}-${timestamp}.json`, content, 'application/json;charset=utf-8')
     }
     else {
-      const content = await buildSnapshotCsvAsync(auditCsvColumns, exportRows, yieldToBrowser)
+      const content = await buildSnapshotCsvAsync(auditCsvColumns.value, exportRows, yieldToBrowser)
       downloadText(`komari-audit-${filterName}-${timestamp}.csv`, content, 'text/csv;charset=utf-8', { bom: true })
     }
 
@@ -236,10 +236,10 @@ async function exportAudit(format: 'json' | 'csv'): Promise<void> {
       target: exportView,
       detail: { record_count: exportRows.length, filter: filterName },
     })
-    window.$message?.success(t('已导出 {count} 条审计日志。', { count: exportRows.length }))
+    window.$message?.success(t('tools.auditExported', { count: exportRows.length }))
   }
-  catch (err) {
-    window.$message?.error(err instanceof Error ? err.message : t('导出审计日志失败'))
+  catch {
+    window.$message?.error(t('tools.auditExportFailed'))
   }
   finally {
     exporting.value = null
@@ -249,7 +249,7 @@ async function exportAudit(format: 'json' | 'csv'): Promise<void> {
 async function fetchLogs(): Promise<void> {
   const granted = await appStore.requireLoginPermission('auditLog', { force: false })
   if (!granted) {
-    error.value = '登录状态已过期，请重新登录后查看审计日志。'
+    error.value = 'tools.auditExpired'
     logs.value = []
     total.value = 0
     return
@@ -279,10 +279,10 @@ async function fetchLogs(): Promise<void> {
     if (page.value > totalPages.value)
       page.value = totalPages.value
   }
-  catch (err) {
+  catch {
     if (currentRequestId !== requestId)
       return
-    error.value = err instanceof Error ? err : '获取审计日志失败'
+    error.value = 'tools.auditFailed'
     logs.value = []
     total.value = 0
   }
@@ -298,7 +298,7 @@ async function setVisitorAuditEnabled(enabled: boolean): Promise<void> {
 
   const granted = await appStore.requireLoginPermission('auditLog', { force: true })
   if (!granted) {
-    window.$message?.warning(t('登录状态已过期，请重新登录后修改访客审计设置。'))
+    window.$message?.warning(t('tools.auditUpdateExpired'))
     return
   }
 
@@ -311,10 +311,10 @@ async function setVisitorAuditEnabled(enabled: boolean): Promise<void> {
         visitor_audit_enabled: enabled,
       }
     }
-    window.$message?.success(enabled ? t('访客审计采集已启用。') : t('访客审计采集已暂停。'))
+    window.$message?.success(enabled ? t('tools.loggingEnabled') : t('tools.loggingPaused'))
   }
-  catch (err) {
-    window.$message?.error(err instanceof Error ? err.message : t('更新访客审计设置失败'))
+  catch {
+    window.$message?.error(t('tools.auditUpdateFailed'))
   }
   finally {
     updatingVisitorAudit.value = false
@@ -367,10 +367,10 @@ onMounted(() => {
       <template #header>
         <div>
           <div class="font-semibold">
-            {{ t('安全审计日志') }}
+            {{ t('tools.auditTitle') }}
           </div>
           <div class="text-xs text-muted-foreground">
-            {{ t('管理员操作与访客访问记录，默认每页 {limit} 条。', { limit }) }}
+            {{ t('tools.auditHint', { limit }) }}
           </div>
         </div>
       </template>
@@ -379,20 +379,20 @@ onMounted(() => {
           <Tabs v-model="logView">
             <TabsList class="h-8 rounded-md bg-background/60">
               <TabsTrigger value="all" class="h-6.5 rounded-sm px-3 text-xs">
-                {{ t('全部日志') }}
+                {{ t('tools.allLogs') }}
               </TabsTrigger>
               <TabsTrigger value="visitor" class="h-6.5 rounded-sm px-3 text-xs" :disabled="!appStore.visitorAuditSupported">
-                {{ t('访客安全') }}
+                {{ t('tools.visitorSecurity') }}
               </TabsTrigger>
             </TabsList>
           </Tabs>
           <div class="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
             <div class="text-sm text-muted-foreground">
               <template v-if="total > 0">
-                {{ t('{start}-{end} / {total} 条', { start: pageStart, end: pageEnd, total }) }}
+                {{ t('tools.pagination', { start: pageStart, end: pageEnd, total }) }}
               </template>
               <template v-else>
-                {{ t('暂无记录') }}
+                {{ t('tools.noRecords') }}
               </template>
             </div>
             <Button size="sm" variant="outline" class="bg-background/60" :disabled="loading || Boolean(exporting) || total === 0" @click="exportAudit('json')">
@@ -405,7 +405,7 @@ onMounted(() => {
             </Button>
             <Button size="sm" variant="outline" class="bg-background/60" :disabled="loading || Boolean(exporting)" @click="refreshLogs">
               <Icon :icon="loading ? 'tabler:loader-2' : 'tabler:refresh'" width="14" height="14" :class="loading && 'animate-spin'" />
-              {{ loading ? t('刷新中') : t('刷新') }}
+              {{ loading ? t('tools.refreshing') : t('tools.refresh') }}
             </Button>
           </div>
         </div>
@@ -423,7 +423,7 @@ onMounted(() => {
             @click="setVisitorAuditEnabled(!appStore.visitorAuditEnabled)"
           >
             <Icon :icon="updatingVisitorAudit ? 'tabler:loader-2' : appStore.visitorAuditEnabled ? 'tabler:shield-pause' : 'tabler:shield-check'" width="14" height="14" :class="updatingVisitorAudit && 'animate-spin'" />
-            {{ updatingVisitorAudit ? t('更新中') : appStore.visitorAuditEnabled ? t('暂停采集') : t('启用采集') }}
+            {{ updatingVisitorAudit ? t('tools.updating') : appStore.visitorAuditEnabled ? t('tools.pause') : t('tools.enable') }}
           </Button>
         </div>
       </div>
@@ -432,33 +432,33 @@ onMounted(() => {
     <CardX class="border-none bg-background/50" content-class="overflow-x-auto">
       <template #header>
         <div class="font-semibold">
-          {{ logView === 'visitor' ? t('访客安全事件') : t('日志列表') }}
+          {{ logView === 'visitor' ? t('tools.visitorEvents') : t('tools.logEntries') }}
         </div>
       </template>
       <Spinner :show="loading">
         <div v-if="error" class="py-8 text-center text-sm text-destructive">
-          {{ error instanceof Error ? error.message : t(error) }}
+          {{ t(error) }}
         </div>
         <table v-else-if="rows.length" class="min-w-[1120px] w-full table-fixed text-left text-sm">
           <thead class="text-xs text-muted-foreground">
             <tr class="border-b border-border/60">
               <th class="w-36 px-2 py-2 font-medium">
-                {{ t('时间') }}
+                {{ t('tools.time') }}
               </th>
               <th class="w-36 px-2 py-2 font-medium">
-                {{ t('来源 IP') }}
+                {{ t('tools.sourceIp') }}
               </th>
               <th class="w-44 px-2 py-2 font-medium">
-                {{ t('身份 / 会话') }}
+                {{ t('tools.session') }}
               </th>
               <th class="w-40 px-2 py-2 font-medium">
-                {{ t('事件 / 类型') }}
+                {{ t('tools.event') }}
               </th>
               <th class="w-56 px-2 py-2 font-medium">
-                {{ t('路径 / 目标') }}
+                {{ t('tools.path') }}
               </th>
               <th class="px-2 py-2 font-medium">
-                {{ t('客户端 / 详情') }}
+                {{ t('tools.client') }}
               </th>
             </tr>
           </thead>
@@ -473,7 +473,7 @@ onMounted(() => {
               <td class="px-2 py-3 text-xs">
                 <div class="flex items-center gap-1.5">
                   <Icon :icon="row.log.uuid ? 'tabler:user-shield' : 'tabler:user-question'" width="14" height="14" class="shrink-0 text-muted-foreground" />
-                  <span>{{ row.log.uuid ? t('已登录用户') : row.visitor ? t('匿名访客') : '-' }}</span>
+                  <span>{{ row.log.uuid ? t('tools.signedIn') : row.visitor ? t('tools.anonymous') : '-' }}</span>
                 </div>
                 <div v-if="row.log.uuid" class="mt-1 truncate font-mono text-[10px] text-muted-foreground" :title="row.log.uuid">
                   {{ shortId(row.log.uuid) }}
@@ -500,10 +500,10 @@ onMounted(() => {
                     {{ row.visitor.path || '-' }}
                   </div>
                   <div v-if="row.visitor.target" class="mt-1 break-all text-muted-foreground">
-                    {{ t('目标：{target}', { target: row.visitor.target }) }}
+                    {{ t('tools.target', { target: row.visitor.target }) }}
                   </div>
                   <div v-if="row.visitor.route" class="mt-1 text-[10px] text-muted-foreground">
-                    {{ t('路由：{route}', { route: row.visitor.route }) }}
+                    {{ t('tools.route', { route: row.visitor.route }) }}
                   </div>
                 </template>
                 <span v-else class="whitespace-pre-wrap break-words">{{ row.log.message || '-' }}</span>
@@ -524,13 +524,13 @@ onMounted(() => {
                     {{ row.detailText }}
                   </div>
                 </template>
-                <span v-else class="text-muted-foreground">{{ t('原始内容见路径 / 目标列') }}</span>
+                <span v-else class="text-muted-foreground">{{ t('tools.seePath') }}</span>
               </td>
             </tr>
           </tbody>
         </table>
         <div v-else class="py-10 text-center text-sm text-muted-foreground">
-          {{ logView === 'visitor' && !appStore.visitorAuditSupported ? t('等待核心发布访客审计能力。') : t('暂无审计日志。') }}
+          {{ logView === 'visitor' && !appStore.visitorAuditSupported ? t('tools.waitingCore') : t('tools.emptyLogs') }}
         </div>
       </Spinner>
     </CardX>
@@ -538,11 +538,11 @@ onMounted(() => {
     <div class="flex items-center justify-end gap-2">
       <Button size="sm" variant="outline" class="bg-background/50" :disabled="loading || page <= 1" @click="setPage(page - 1)">
         <Icon icon="tabler:chevron-left" width="14" height="14" />
-        {{ t('上一页') }}
+        {{ t('tools.previous') }}
       </Button>
       <span class="text-xs text-muted-foreground tabular-nums">{{ page }} / {{ totalPages }}</span>
       <Button size="sm" variant="outline" class="bg-background/50" :disabled="loading || page >= totalPages" @click="setPage(page + 1)">
-        {{ t('下一页') }}
+        {{ t('tools.next') }}
         <Icon icon="tabler:chevron-right" width="14" height="14" />
       </Button>
     </div>

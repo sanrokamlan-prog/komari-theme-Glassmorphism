@@ -15,7 +15,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useChartTimeRange } from '@/composables/useChartTimeRange'
 import { useTouchTooltipTrigger } from '@/composables/useTouchTooltipTrigger'
 import { PING_RECORD_MAX_COUNT } from '@/constants/load'
-import { t } from '@/i18n'
+import { formatChartTime, t } from '@/i18n'
 import { loadPingRecordsWithTasks } from '@/services/history.service'
 import { loadPingMetricStats, loadPublicPingTasks, queryMetrics } from '@/services/metrics.service'
 import { useAppStore } from '@/stores/app'
@@ -47,15 +47,15 @@ const maxPingRecordPreserveTime = computed(() => appStore.publicSettings?.ping_r
 
 // 视图选项
 const presetViews = [
-  { label: '1 小时', hours: 1 },
-  { label: '6 小时', hours: 6 },
-  { label: '12 小时', hours: 12 },
-  { label: '1 天', hours: 24 },
-  { label: '7 天', hours: 168 },
-  { label: '15 天', hours: 360 },
-  { label: '30 天', hours: 720 },
+  { label: 'charts.hour', hours: 1 },
+  { label: 'charts.sixHours', hours: 6 },
+  { label: 'charts.twelveHours', hours: 12 },
+  { label: 'charts.day', hours: 24 },
+  { label: 'charts.week', hours: 168 },
+  { label: 'charts.fifteenDays', hours: 360 },
+  { label: 'charts.month', hours: 720 },
 ] as const
-const CUSTOM_VIEW_LABEL = '自定义'
+const CUSTOM_VIEW_LABEL = 'charts.custom'
 const DEFAULT_CUSTOM_RANGE_HOURS = 24
 
 const {
@@ -95,8 +95,8 @@ watch(availableViews, (views) => {
 const remoteData = shallowRef<PingRecord[]>([])
 const tasks = shallowRef<PingTaskInfo[]>([])
 const loading = ref(false)
-const error = shallowRef<Error | MessageKey | null>(null)
-const errorMessage = computed(() => error.value instanceof Error ? error.value.message : error.value ? t(error.value) : '')
+const error = shallowRef<MessageKey | null>(null)
+const errorMessage = computed(() => error.value ? t(error.value) : '')
 const legacyCustomRangeFallback = ref(false)
 
 // 任务选择
@@ -286,7 +286,7 @@ async function fetchRecords() {
   if (isCustomRange.value && !customRange.value) {
     remoteData.value = []
     tasks.value = []
-    error.value = customRangeError.value || '请选择有效的自定义时间范围'
+    error.value = customRangeError.value || 'charts.invalidRange'
     legacyCustomRangeFallback.value = false
     loading.value = false
     return
@@ -324,11 +324,11 @@ async function fetchRecords() {
       selectedTaskIds.value = tasks.value.map(t => t.id)
     }
   }
-  catch (err) {
+  catch {
     if (sequence !== fetchRecordsSequence || requestedUuid !== props.uuid)
       return
 
-    error.value = err instanceof Error ? err : '获取数据失败'
+    error.value = 'charts.loadFailed'
     legacyCustomRangeFallback.value = false
     remoteData.value = []
     tasks.value = []
@@ -440,7 +440,7 @@ const chartData = computed(() => {
 function formatTime(time: string, showDate: boolean): string {
   const date = dayjs(time)
   if (showDate) {
-    return date.format('M/D HH:mm')
+    return formatChartTime(date.valueOf())
   }
   return date.format('HH:mm')
 }
@@ -450,7 +450,7 @@ function formatTimeForTooltip(time: string, hours: number): string {
   if (hours < 24) {
     return date.format('HH:mm:ss')
   }
-  return date.format('MM/DD HH:mm')
+  return formatChartTime(date.valueOf())
 }
 
 const showDateInAxis = computed(() => selectedHours.value >= 24)
@@ -652,7 +652,7 @@ const pingChartOption = computed(() => {
     },
     yAxis: {
       type: 'value',
-      name: t('延迟 (ms)'),
+      name: t('charts.latencyMs'),
       min: axisScale?.min,
       max: axisScale?.max,
       nameTextStyle: { color: chartThemeColors.value.textSecondary },
@@ -728,14 +728,14 @@ onBeforeUnmount(() => {
             :class="selectedTaskIds.length === tasks.length ? 'shadow-[0_0_0_2px] shadow-green-600/10 text-green-600' : ''"
             @click="showAllTasks"
           >
-            {{ t('全选') }}
+            {{ t('charts.selectAll') }}
           </Button>
           <Button
             variant="ghost" size="xs" class="h-7 rounded-sm bg-background/50 hover:bg-background border-none"
             :class="!selectedTaskIds.length && 'shadow-[0_0_0_2px] shadow-green-600/10 text-green-600'"
             @click="hideAllTasks"
           >
-            {{ t('全不选') }}
+            {{ t('charts.clearAll') }}
           </Button>
         </div>
       </Tabs>
@@ -745,13 +745,13 @@ onBeforeUnmount(() => {
           <Input
             v-model="customStartInput"
             type="datetime-local"
-            :aria-label="t('延迟图开始时间')"
+            :aria-label="t('charts.pingStart')"
             class="h-8 bg-background/50 text-xs"
           />
           <Input
             v-model="customEndInput"
             type="datetime-local"
-            :aria-label="t('延迟图结束时间')"
+            :aria-label="t('charts.pingEnd')"
             class="h-8 bg-background/50 text-xs"
           />
           <Button
@@ -762,14 +762,14 @@ onBeforeUnmount(() => {
             class="h-8 text-xs"
             @click="fetchRecords"
           >
-            {{ t('应用') }}
+            {{ t('charts.apply') }}
           </Button>
         </div>
         <div v-if="customRangeError" class="text-[11px] text-orange-500">
           {{ t(customRangeError) }}
         </div>
         <div v-else-if="legacyCustomRangeFallback" class="text-[11px] text-muted-foreground">
-          {{ t('旧接口按可用保留时长回溯，再裁剪到所选区间') }}
+          {{ t('charts.legacyApi') }}
         </div>
       </div>
     </div>
@@ -780,7 +780,7 @@ onBeforeUnmount(() => {
         {{ errorMessage }}
       </div>
       <div v-else-if="tasks.length === 0 && !loading" class="py-8">
-        <Empty :description="t('暂无延迟数据')" />
+        <Empty :description="t('charts.emptyPing')" />
       </div>
 
       <template v-else>
@@ -803,7 +803,7 @@ onBeforeUnmount(() => {
                 <div class="flex gap-2 items-center">
                   <div class="rounded h-4 w-1" :style="{ backgroundColor: task.color }" />
                   <span class="text-sm font-semibold truncate">{{ task.name }}</span>
-                  <span v-if="!selectedTaskIds.includes(task.id)" class="shrink-0 text-[10px] text-muted-foreground">{{ t('未显示') }}</span>
+                  <span v-if="!selectedTaskIds.includes(task.id)" class="shrink-0 text-[10px] text-muted-foreground">{{ t('charts.hidden') }}</span>
                   <div class="flex-1" />
                   <Tooltip
                     :open="isTouchTooltipMode ? activeTaskTooltipId === task.id : undefined"
@@ -812,7 +812,7 @@ onBeforeUnmount(() => {
                     <TooltipTrigger as-child>
                       <Button
                         data-ping-tooltip-trigger variant="ghost" size="icon-xs" class="text-muted-foreground"
-                        :aria-label="t('{name} 探测统计', { name: task.name })"
+                        :aria-label="t('charts.probeStats', { name: task.name })"
                         @pointerdown="touchTooltip.pointerDown" @pointermove="touchTooltip.pointerMove" @pointercancel="touchTooltip.cancel"
                         @pointerup="touchTooltip.pointerUp($event, () => toggleTaskTooltip(task.id))"
                         @click="touchTooltip.click($event, () => toggleTaskTooltip(task.id))"
@@ -823,19 +823,19 @@ onBeforeUnmount(() => {
                     <TooltipContent class="!rounded p-3">
                       <div class="text-xs gap-x-4 gap-y-1.5 grid grid-cols-4">
                         <template v-if="task.min !== undefined">
-                          <span class="text-primary-foreground/80">{{ t('最小') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.min') }}</span>
                           <span class="font-medium">{{ Math.round(task.min) }} ms</span>
                         </template>
                         <template v-if="task.max !== undefined">
-                          <span class="text-primary-foreground/80">{{ t('最大') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.max') }}</span>
                           <span class="font-medium">{{ Math.round(task.max) }} ms</span>
                         </template>
                         <template v-if="task.avg !== undefined">
-                          <span class="text-primary-foreground/80">{{ t('平均') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.avg') }}</span>
                           <span class="font-medium">{{ Math.round(task.avg) }} ms</span>
                         </template>
                         <template v-if="task.latest !== undefined">
-                          <span class="text-primary-foreground/80">{{ t('最新') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.latest') }}</span>
                           <span class="font-medium">{{ Math.round(task.latest) }} ms</span>
                         </template>
                         <template v-if="task.p50 !== undefined">
@@ -847,27 +847,27 @@ onBeforeUnmount(() => {
                           <span class="font-medium">{{ Math.round(task.p99) }} ms</span>
                         </template>
                         <template v-if="task.p99_p50_ratio !== undefined">
-                          <span class="text-primary-foreground/80">{{ t('波动率') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.percentile') }}</span>
                           <span class="font-medium">{{ task.p99_p50_ratio.toFixed(2) }}</span>
                         </template>
                         <template v-if="task.interval !== undefined">
-                          <span class="text-primary-foreground/80">{{ t('间隔') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.interval') }}</span>
                           <span class="font-medium">{{ task.interval }}s</span>
                         </template>
                         <template v-if="task.type">
-                          <span class="text-primary-foreground/80">{{ t('类型') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.type') }}</span>
                           <span class="font-medium">{{ task.type.toUpperCase() }}</span>
                         </template>
                         <template v-if="task.stddev !== undefined">
-                          <span class="text-primary-foreground/80">{{ t('标准差') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.deviation') }}</span>
                           <span class="font-medium">{{ task.stddev.toFixed(1) }}</span>
                         </template>
                         <template v-if="task.total !== undefined">
-                          <span class="text-primary-foreground/80">{{ t('总数') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.total') }}</span>
                           <span class="font-medium">{{ task.total }}</span>
                         </template>
                         <template v-if="task.valid !== undefined">
-                          <span class="text-primary-foreground/80">{{ t('有效') }}</span>
+                          <span class="text-primary-foreground/80">{{ t('charts.valid') }}</span>
                           <span class="font-medium">{{ task.valid }}</span>
                         </template>
                       </div>
@@ -876,14 +876,14 @@ onBeforeUnmount(() => {
                 </div>
               </TooltipProvider>
               <div class="text-xs mt-1 flex gap-1.5 items-center text-muted-foreground">
-                <span class="font-medium" :title="t('平均延迟')">
+                <span class="font-medium" :title="t('charts.averageLatency')">
                   {{ task.avg !== undefined ? `${Math.round(task.avg)}ms` : '-' }}
                 </span>
                 <span class="opacity-60">·</span>
-                <span :title="t('丢包率')">{{ task.loss.toFixed(2) }}%{{ task.loss_approximate ? '≈' : '' }}</span>
+                <span :title="t('charts.packetLoss')">{{ task.loss.toFixed(2) }}%{{ task.loss_approximate ? '≈' : '' }}</span>
                 <template v-if="task.p99_p50_ratio !== undefined">
                   <span class="opacity-60">·</span>
-                  <span :title="t('波动率')">{{ task.p99_p50_ratio.toFixed(2) }}</span>
+                  <span :title="t('charts.percentile')">{{ task.p99_p50_ratio.toFixed(2) }}</span>
                 </template>
               </div>
             </div>
@@ -898,7 +898,7 @@ onBeforeUnmount(() => {
                 variant="ghost" size="xs" class="h-7 rounded-sm bg-background/50 hover:bg-background border-none"
                 :class="cutPeak && 'shadow-[0_0_0_2px] shadow-green-600/10 text-green-600'" @click="cutPeak = !cutPeak"
               >
-                {{ t('平滑峰值') }}
+                {{ t('charts.smooth') }}
               </Button>
               <Tooltip
                 :open="isTouchTooltipMode ? smoothInfoTooltipOpen : undefined"
@@ -915,7 +915,7 @@ onBeforeUnmount(() => {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <span>{{ t('使用 EWMA 算法平滑显示，保留缺失时段；统计和历史原值不变') }}</span>
+                  <span>{{ t('charts.smoothingHint') }}</span>
                 </TooltipContent>
               </Tooltip>
             </div>

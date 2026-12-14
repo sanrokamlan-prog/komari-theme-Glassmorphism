@@ -1,0 +1,12 @@
+{
+  "monthly": "月",
+  "quarterly": "季",
+  "semi_annual": "半年",
+  "annual": "年",
+  "biennial": "两年",
+  "triennial": "三年",
+  "quinquennial": "五年",
+  "once": "一次性",
+  "custom": "{count} 天",
+  "free": "免费"
+}

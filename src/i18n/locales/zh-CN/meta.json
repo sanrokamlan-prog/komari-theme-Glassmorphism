@@ -1,0 +1,10 @@
+{
+  "code": "zh-CN",
+  "nativeName": "简体中文",
+  "manifestKey": "zh-CN",
+  "direction": "ltr",
+  "wordSeparator": "",
+  "wrapLabels": false,
+  "coreUnit": "Core",
+  "regionUnit": "个"
+}

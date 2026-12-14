@@ -74,9 +74,9 @@ export function getHighLoadMetrics(node: NodeData, threshold: number): HighLoadM
   if (cpu >= safeThreshold)
     metrics.push({ key: 'cpu', label: 'CPU', percentage: cpu })
   if (memory >= safeThreshold)
-    metrics.push({ key: 'memory', label: t('内存'), percentage: memory })
+    metrics.push({ key: 'memory', label: t('common.memory'), percentage: memory })
   if (disk >= safeThreshold)
-    metrics.push({ key: 'disk', label: t('硬盘'), percentage: disk })
+    metrics.push({ key: 'disk', label: t('common.disk'), percentage: disk })
 
   return metrics
 }

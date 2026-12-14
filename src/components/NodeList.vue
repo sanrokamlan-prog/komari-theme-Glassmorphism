@@ -62,16 +62,16 @@ function toggleFavorite(node: NodeData): void {
 const showPrice = computed(() => appStore.privateFeaturesAllowed || !appStore.hidePriceWhenLoggedOut)
 
 const columns = computed<ColumnConfig[]>(() => [
-  { key: 'status', label: t('状态'), width: '40px', sortable: false },
-  { key: 'os', label: t('系统'), width: '44px', sortable: false },
-  { key: 'name', label: t('节点'), width: 'minmax(180px, 0.9fr)', sortable: true },
-  { key: 'metadata', label: t('信息'), width: 'minmax(230px, 1.1fr)', sortable: false },
-  { key: 'uptime', label: t('运行时间'), width: '116px', sortable: true },
+  { key: 'status', label: t('common.status'), width: '40px', sortable: false },
+  { key: 'os', label: t('nodes.os'), width: '44px', sortable: false },
+  { key: 'name', label: t('common.node'), width: 'minmax(180px, 0.9fr)', sortable: true },
+  { key: 'metadata', label: t('nodes.info'), width: 'minmax(230px, 1.1fr)', sortable: false },
+  { key: 'uptime', label: t('common.uptime'), width: '116px', sortable: true },
   { key: 'cpu', label: 'CPU', width: '96px', sortable: true },
-  { key: 'mem', label: t('内存'), width: '96px', sortable: true },
-  { key: 'disk', label: t('硬盘'), width: '96px', sortable: true },
-  { key: 'traffic', label: t('流量'), width: '100px', sortable: true },
-  { key: 'rate', label: t('速率'), width: '92px', sortable: true },
+  { key: 'mem', label: t('common.memory'), width: '96px', sortable: true },
+  { key: 'disk', label: t('common.disk'), width: '96px', sortable: true },
+  { key: 'traffic', label: t('common.traffic'), width: '100px', sortable: true },
+  { key: 'rate', label: t('nodes.speed'), width: '92px', sortable: true },
 ].filter(col => col.key !== 'metadata' || appStore.nodeListMetadataEnabled))
 const providerMetadataEnabled = computed(() => {
   return appStore.nodeListMetadataEnabled
@@ -254,22 +254,21 @@ function getNodeMessageTooltip(node: NodeData): string {
   const message = getNodeMessage(node)
   if (!message)
     return ''
-  const updatedAt = node.status_updated_at ? `\n${t('更新时间：{time}', { time: formatDateTime(node.status_updated_at) })}` : ''
+  const updatedAt = node.status_updated_at ? `\n${t('nodes.updated', { time: formatDateTime(node.status_updated_at) })}` : ''
   return `${message}${updatedAt}`
 }
 
 function getPriceTags(node: NodeData): Array<string> {
   const tags: Array<string> = []
-  const lang = appStore.lang
   if (node.price !== 0) {
     const days = getDaysUntilExpired(node.expired_at)
     const status = getExpireStatus(node.expired_at)
     if (status === 'expired')
-      tags.push(t('已过期'))
+      tags.push(t('common.expired'))
     else if (status === 'long_term')
-      tags.push(t('长期'))
-    else tags.push(days === 1 ? t('剩余 1 天') : t('剩余 {days} 天', { days }))
-    const priceText = formatPriceWithCycle(node.price, node.billing_cycle, node.currency, lang)
+      tags.push(t('common.longTerm'))
+    else tags.push(t('nodes.daysLeft', { days }))
+    const priceText = formatPriceWithCycle(node.price, node.billing_cycle, node.currency)
     tags.push(priceText)
   }
   return tags
@@ -386,7 +385,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
 </script>
 
 <template>
-  <div class="node-list-shell overflow-x-auto overflow-y-hidden min-w-0 rounded-xl" role="region" tabindex="0" :aria-label="t('节点列表')">
+  <div class="node-list-shell overflow-x-auto overflow-y-hidden min-w-0 rounded-xl" role="region" tabindex="0" :aria-label="t('nodes.list')">
     <div class="min-w-fit w-full flex flex-col">
       <!-- 表头 -->
       <div class="grid px-3 py-2.5 bg-slate-500/8 dark:bg-white/[0.04] border-b border-border/60 gap-2.5" :style="gridStyle">
@@ -412,7 +411,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
             :style="getRowTransitionStyle(index)"
             role="button"
             tabindex="0"
-            :aria-label="t('查看节点 {name} 详情', { name: node.name })"
+            :aria-label="t('nodes.viewDetails', { name: node.name })"
             @click="handleClick(node)"
             @keydown="handleRowKeydown($event, node)"
           >
@@ -440,8 +439,8 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
                       type="button"
                       class="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-slate-500/10 hover:text-amber-500"
                       :class="appStore.isFavoriteNode(node.uuid) && 'text-amber-500'"
-                      :aria-label="t(appStore.isFavoriteNode(node.uuid) ? '取消收藏 {name}' : '收藏 {name}', { name: node.name })"
-                      :title="t(appStore.isFavoriteNode(node.uuid) ? '取消收藏' : '收藏节点')"
+                      :aria-label="t(appStore.isFavoriteNode(node.uuid) ? 'nodes.unfavorite' : 'nodes.favorite', { name: node.name })"
+                      :title="t(appStore.isFavoriteNode(node.uuid) ? 'common.unfavorite' : 'common.favorite')"
                       @click.stop="toggleFavorite(node)"
                       @keydown.stop
                     >
@@ -455,7 +454,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
                       class="inline-flex shrink-0 text-amber-500"
                       content-class="w-56 whitespace-pre-line leading-snug text-left"
                     >
-                      <Icon icon="tabler:alert-triangle-filled" width="13" height="13" :aria-label="t('节点消息')" />
+                      <Icon icon="tabler:alert-triangle-filled" width="13" height="13" :aria-label="t('nodes.message')" />
                     </DataTooltip>
                   </div>
                   <div
@@ -518,7 +517,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
                   v-else-if="col.key === 'cpu'"
                   as="div"
                   :placement="index === 0 ? 'bottom' : 'top'"
-                  :content="`${t('负载')} ${(node.load ?? 0).toFixed(2)}, ${(node.load5 ?? 0).toFixed(2)}, ${(node.load15 ?? 0).toFixed(2)}`"
+                  :content="`${t('common.load')} ${(node.load ?? 0).toFixed(2)}, ${(node.load5 ?? 0).toFixed(2)}, ${(node.load15 ?? 0).toFixed(2)}`"
                   class="min-w-0 w-full"
                   content-class="whitespace-nowrap tabular-nums"
                 >
@@ -614,7 +613,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
               <div class="grid gap-2 items-center justify-center" :style="gridStyle">
                 <div class="h-full space-y-1" :style="offlineOverlayContentStyle">
                   <div class="text-sm font-semibold truncate">
-                    <span class="text-destructive">{{ t('离线') }}</span> {{ node.name }}
+                    <span class="text-destructive">{{ t('common.offline') }}</span> {{ node.name }}
                   </div>
                   <div class="text-xs font-medium text-foreground/65">
                     {{ formatOfflineTime(node) }}

@@ -1,0 +1,12 @@
+{
+  "monthly": "Month",
+  "quarterly": "Quarter",
+  "semi_annual": "Semi-Annual",
+  "annual": "Year",
+  "biennial": "Biennial",
+  "triennial": "Triennial",
+  "quinquennial": "Quinquennial",
+  "once": "Once",
+  "custom": "{count} day | {count} days",
+  "free": "Free"
+}

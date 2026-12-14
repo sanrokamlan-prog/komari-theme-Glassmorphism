@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { locale, t } from '@/i18n'
+import { t } from '@/i18n'
 
 export interface ProviderInfo {
   name: string
@@ -129,19 +129,19 @@ const ASN_PROVIDER_DB: Record<string, ProviderInfo> = {
 }
 
 const SOURCE_LABELS = {
-  'custom-alias': '自定义别名',
-  'metadata': '节点名称 / 备注 / 标签',
-  'asn': 'ASN 映射',
-  'org': 'IP 组织名',
-  'fallback-org': '原始组织名',
+  'custom-alias': 'home.aliasSource',
+  'metadata': 'home.metadataSource',
+  'asn': 'home.asnSource',
+  'org': 'home.orgSource',
+  'fallback-org': 'home.originalOrg',
 } as const
 
 function providerName(match: ProviderMatch): string {
-  if (locale.value === 'en-US' && (match.source === 'metadata' || match.source === 'org')) {
+  if (match.source === 'metadata' || match.source === 'org') {
     switch (match.name) {
-      case '腾讯云': return 'Tencent Cloud'
-      case '阿里云': return 'Alibaba Cloud'
-      case '华为云': return 'Huawei Cloud'
+      case '腾讯云': return t('home.tencentCloud')
+      case '阿里云': return t('home.alibabaCloud')
+      case '华为云': return t('home.huaweiCloud')
     }
   }
   return match.name
@@ -301,16 +301,16 @@ export function resolveProviderInfo(input: ProviderResolveInput): ProviderResolv
   const tooltipLines = computed(() => {
     const lines: string[] = []
     if (seller) {
-      lines.push(t('商家：{name}', { name: providerName(seller) }))
-      const match = seller.matched ? t('（{match}）', { match: seller.matched }) : ''
-      lines.push(t('来源：{source}', { source: providerSourceLabel(seller.source) + match }))
+      lines.push(t('home.provider', { name: providerName(seller) }))
+      const match = seller.matched ? t('home.match', { match: seller.matched }) : ''
+      lines.push(t('home.source', { source: providerSourceLabel(seller.source) + match }))
     }
     if (network && (!seller || shouldShowNetwork))
-      lines.push(t('网络：{name}', { name: providerName(network) }))
+      lines.push(t('home.network', { name: providerName(network) }))
     if (input.asn)
-      lines.push(t('ASN：{asn}', { asn: input.asn }))
+      lines.push(t('home.asn', { asn: input.asn }))
     if (input.org)
-      lines.push(t('Org：{org}', { org: cleanProviderOrg(input.org) }))
+      lines.push(t('home.org', { org: cleanProviderOrg(input.org) }))
     return lines
   })
 

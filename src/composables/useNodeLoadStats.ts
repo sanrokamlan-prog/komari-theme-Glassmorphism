@@ -148,7 +148,7 @@ async function loadSharedLoadRecords(entry: SharedLoadRecordsEntry, hours: numbe
 
       entry.fullLoadUnavailable = true
       entry.fullLoadRetryAt = Date.now() + LOAD_RECORD_REFRESH_INTERVAL_MS
-      entry.error.value = err instanceof Error ? err.message : t('获取负载历史失败')
+      entry.error.value = t('ping.loadHistoryFailed')
     }
     finally {
       entry.loading.value = false
@@ -350,9 +350,9 @@ export function useNodeLoadStats(
             await loadNodeRecordsIntoEntry(entry, nodeUuid, hours, maxCount)
         }
       }
-      catch (err) {
+      catch {
         if (!cancelled)
-          error.value = () => err instanceof Error ? err.message : t('获取负载历史失败')
+          error.value = () => t('ping.loadHistoryFailed')
       }
       finally {
         if (!cancelled)

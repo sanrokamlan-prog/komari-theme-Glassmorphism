@@ -1,0 +1,10 @@
+{
+  "code": "en-US",
+  "nativeName": "English",
+  "manifestKey": "en",
+  "direction": "ltr",
+  "wordSeparator": " ",
+  "wrapLabels": true,
+  "coreUnit": "",
+  "regionUnit": ""
+}

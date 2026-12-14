@@ -23,9 +23,15 @@
 
 ---
 
-**English** — Select **English** in the header on the dashboard or a node detail page. Select **简体中文** to switch back. This browser remembers your choice. Node names, groups, notes and announcements stay as entered.
+**Status page language** — In Komari Admin, open Glassmorphism Theme Management and set **Status page language** to `en-US` or `zh-CN` (default). Save and reload the status page. Visitors can use the language icon in the header to choose a language for the dashboard and node details. The browser remembers their choice. Select **Site default** to follow the administrator’s setting again. The admin language and user content stay unchanged.
 
-**界面语言** — 默认使用简体中文。点击首页或节点详情页顶部的 **English** 切换到英文，点击 **简体中文** 切回。语言偏好仅保存在当前浏览器，不影响其他访客或独立管理端。
+**状态页语言** — 在 Komari 后台的毛玻璃主题设置中选择「状态页语言」，保存后刷新页面。首页和节点详情页默认跟随站点设置，默认为简体中文（`zh-CN`），可选英文（`en-US`）。访客可通过页头的语言图标切换语言，浏览器会记住选择。选择「跟随站点」即可恢复后台设置。切换语言不影响管理端语言及用户内容。
+
+**Adding a language** — Run `bun run i18n:add id-ID` with the new language code. In `src/i18n/locales/id-ID/`, set the native name, direction and Komari language key in `meta.json`. Translate the JSON values, including `admin.json`. Keep the keys, named parameters and configuration tokens. Use [Vue I18n message syntax](https://vue-i18n.intlify.dev/guide/essentials/syntax) for dashboard messages and plain text for admin labels. Run `bun run i18n:sync` to update the registry and theme manifest, then `bun run i18n:check` and `bun run build`. Test the new setting in Komari Admin and include the generated files in your pull request.
+
+**Theme settings** — Komari translates the settings using the admin language. Preset names are shared across languages because Komari displays the saved value. After upgrading, save any pending edits and click **Review old preset labels** in Theme Management. If the link is missing, sign in as an admin and open `/?presetLabels=en-US` on the status site. Review the changes, click **Update labels**, then return to theme settings. The update is optional and keeps your preset choices. For Komari 1.2.x, run `bun run build:legacy` and upload the ZIP in `legacy/`. The regular build includes localized theme metadata for Komari 1.6.2.
+
+**主题设置** — 设置项和说明跟随 Komari 后台语言。预设下拉框显示的是保存值，各语言共用英文名称，中文说明中列出了对应关系。升级后请先保存其他更改，点击「升级后检查旧版预设名称」。旧版后台若没有链接，请以管理员身份在状态页站点打开 `/?presetLabels=zh-CN`。核对后点击「更新名称」，再返回主题设置。更新可选，不改变预设效果。Komari 1.2.x 请运行 `bun run build:legacy` 并上传 `legacy/` 下的压缩包。常规构建为 Komari 1.6.2 提供多语言主题名称和描述。
 
 ## 📸 预览
 

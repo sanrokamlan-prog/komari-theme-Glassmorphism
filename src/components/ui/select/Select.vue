@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils'
 export interface SelectOption {
   value: string
   label: string
+  lang?: string
   disabled?: boolean
 }
 
@@ -56,14 +57,18 @@ function handleValueChange(value: unknown) {
     :disabled="disabled"
     @update:model-value="handleValueChange"
   >
+    <SelectTrigger v-if="$slots.trigger" as-child :aria-label="ariaLabel">
+      <slot name="trigger" />
+    </SelectTrigger>
     <SelectTrigger
+      v-else
       :aria-label="ariaLabel"
       :class="cn(
         'inline-flex h-9 min-w-0 items-center justify-between gap-2 rounded-md border border-input bg-background/70 px-3 text-sm text-foreground shadow-xs outline-none transition-colors hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30',
         props.class,
       )"
     >
-      <SelectValue :placeholder="placeholder ?? t('请选择')" class="min-w-0 truncate text-left" />
+      <SelectValue :placeholder="placeholder ?? t('home.select')" class="min-w-0 truncate text-left" />
       <Icon icon="tabler:chevron-down" width="14" height="14" class="shrink-0 text-muted-foreground" />
     </SelectTrigger>
 
@@ -90,7 +95,7 @@ function handleValueChange(value: unknown) {
             <SelectItemIndicator class="absolute left-2 inline-flex items-center justify-center">
               <Icon icon="tabler:check" width="14" height="14" />
             </SelectItemIndicator>
-            <SelectItemText class="min-w-0 truncate">
+            <SelectItemText :lang="option.lang" class="min-w-0 truncate">
               {{ option.label }}
             </SelectItemText>
           </SelectItem>

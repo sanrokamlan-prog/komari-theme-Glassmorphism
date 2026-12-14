@@ -45,7 +45,7 @@ const emit = defineEmits<{
             <button
               type="button"
               class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              :aria-label="t('关闭')"
+              :aria-label="t('home.close')"
             >
               <Icon icon="tabler:x" width="17" height="17" />
             </button>

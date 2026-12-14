@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { t } from '@/i18n'
 
 /** 计费周期类型 */
 export type BillingCycleType = 'monthly' | 'quarterly' | 'semi_annual' | 'annual' | 'biennial' | 'triennial' | 'quinquennial' | 'once' | 'custom'
@@ -137,25 +138,12 @@ export function parseBillingCycleType(billingCycle: number): BillingCycleType {
 /**
  * 获取计费周期的显示文本
  * @param billingCycle 计费周期（天）
- * @param lang 语言
  * @returns 显示文本
  */
-export function getBillingCycleText(billingCycle: number, lang: 'zh-CN' | 'en-US' = 'zh-CN'): string {
+export function getBillingCycleText(billingCycle: number): string {
   const type = parseBillingCycleType(billingCycle)
 
-  const texts: Record<BillingCycleType, Record<'zh-CN' | 'en-US', string>> = {
-    monthly: { 'zh-CN': '月', 'en-US': 'Month' },
-    quarterly: { 'zh-CN': '季', 'en-US': 'Quarter' },
-    semi_annual: { 'zh-CN': '半年', 'en-US': 'Semi-Annual' },
-    annual: { 'zh-CN': '年', 'en-US': 'Year' },
-    biennial: { 'zh-CN': '两年', 'en-US': 'Biennial' },
-    triennial: { 'zh-CN': '三年', 'en-US': 'Triennial' },
-    quinquennial: { 'zh-CN': '五年', 'en-US': 'Quinquennial' },
-    once: { 'zh-CN': '一次性', 'en-US': 'Once' },
-    custom: { 'zh-CN': `${billingCycle} 天`, 'en-US': `${billingCycle} Days` },
-  }
-
-  return texts[type][lang]
+  return type === 'custom' ? t('billing.custom', { count: billingCycle }) : t(`billing.${type}`)
 }
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
@@ -253,10 +241,9 @@ export function getExpireStatusHexColor(status: ExpireStatus): string {
 /**
  * 获取过期时间的显示文本
  * @param expiredAt 过期时间
- * @param lang 语言
  * @returns 显示文本
  */
-export function getExpireText(expiredAt: string | number | undefined, lang: 'zh-CN' | 'en-US' = 'zh-CN'): string {
+export function getExpireText(expiredAt: string | number | undefined): string {
   const days = getDaysUntilExpired(expiredAt)
   const status = getExpireStatus(expiredAt)
 
@@ -265,17 +252,14 @@ export function getExpireText(expiredAt: string | number | undefined, lang: 'zh-
   }
 
   if (status === 'expired') {
-    return lang === 'zh-CN' ? '已过期' : 'Expired'
+    return t('common.expired')
   }
 
   if (status === 'long_term') {
-    return lang === 'zh-CN' ? '长期' : 'Long-term'
+    return t('common.longTerm')
   }
 
-  if (lang === 'zh-CN') {
-    return `${days} 天`
-  }
-  return `${days} days`
+  return t('common.days', { days })
 }
 
 /**
@@ -344,12 +328,11 @@ export function isFreeNode(node: { price: number, tags?: string }): boolean {
  * 格式化价格显示
  * @param price 价格
  * @param currency 货币符号
- * @param lang 语言
  * @returns 价格显示文本
  */
-export function formatPrice(price: number, currency: string = '￥', lang: 'zh-CN' | 'en-US' = 'zh-CN'): string {
+export function formatPrice(price: number, currency: string = '￥'): string {
   if (price === 0 || isFreePrice(price))
-    return lang === 'zh-CN' ? '免费' : 'Free'
+    return t('billing.free')
   return `${currency}${price}`
 }
 
@@ -358,20 +341,18 @@ export function formatPrice(price: number, currency: string = '￥', lang: 'zh-C
  * @param price 价格
  * @param billingCycle 计费周期（天）
  * @param currency 货币符号
- * @param lang 语言
  * @returns 完整的价格显示文本
  */
 export function formatPriceWithCycle(
   price: number,
   billingCycle: number,
   currency: string = '￥',
-  lang: 'zh-CN' | 'en-US' = 'zh-CN',
 ): string {
   if (isFreePrice(price))
-    return formatPrice(price, currency, lang)
+    return formatPrice(price, currency)
 
-  const priceText = formatPrice(price, currency, lang)
-  const cycleText = getBillingCycleText(billingCycle, lang)
+  const priceText = formatPrice(price, currency)
+  const cycleText = getBillingCycleText(billingCycle)
   return `${priceText} / ${cycleText}`
 }
 

@@ -447,7 +447,7 @@ async function fetchExchangeRates(): Promise<ExchangeRates | null> {
         return rates
     }
     catch (error) {
-      console.warn(t('获取汇率失败: {url}', { url: api.url }), error)
+      console.warn(t('detail.ratesFailed', { url: api.url }), error)
     }
   }
 

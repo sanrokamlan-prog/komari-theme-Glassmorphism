@@ -11,7 +11,7 @@ import { CardX } from '@/components/ui/card-x'
 import { DataTooltip } from '@/components/ui/data-tooltip'
 import { ensureNodeGeoLookup, resetNodeGeoLookup } from '@/composables/useNodeGeoLookup'
 import { UI_CONFIG } from '@/constants/ui'
-import { locale, t } from '@/i18n'
+import { languageMeta, locale, t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useNodesStore } from '@/stores/nodes'
 import * as financeHelper from '@/utils/financeHelper'
@@ -154,18 +154,18 @@ function formatTopNodePercentage(metric: TopNodeMetric | null): { value: string,
 
 function formatNodeNames(nodes: NodeData[], formatter?: (node: NodeData) => string, max = 8): string {
   if (nodes.length === 0)
-    return t('暂无节点')
+    return t('common.emptyNodes')
 
   const lines = nodes.slice(0, max).map(node => formatter ? formatter(node) : node.name)
   if (nodes.length > max)
-    lines.push(t('… 还有 {count} 台', { count: nodes.length - max }))
+    lines.push(t('nodes.more', { count: nodes.length - max }))
   return lines.join('\n')
 }
 
 function getDistribution(nodes: NodeData[], selector: (node: NodeData) => string | null | undefined): Array<[string, number]> {
   const map = new Map<string, number>()
   for (const node of nodes) {
-    const key = selector(node)?.trim() || t('未知')
+    const key = selector(node)?.trim() || t('nodes.unknown')
     map.set(key, (map.get(key) || 0) + 1)
   }
 
@@ -185,16 +185,16 @@ function getKnownDistribution(nodes: NodeData[], selector: (node: NodeData) => s
 }
 
 function formatNodeCount(count: number): string {
-  return count === 1 ? t('1 台') : t('{count} 台', { count })
+  return t('common.nodeCount', { count })
 }
 
 function nodeUnit(count: number): string {
-  return locale.value === 'zh-CN' ? '台' : count === 1 ? 'node' : 'nodes'
+  return t('common.nodeUnit', { count })
 }
 
 function formatDistributionTooltip(entries: Array<[string, number]>): string {
   if (entries.length === 0)
-    return t('暂无数据')
+    return t('common.emptyData')
 
   return entries.slice(0, 8).map(([key, count]) => `${key}: ${formatNodeCount(count)}`).join('\n')
 }
@@ -202,10 +202,10 @@ function formatDistributionTooltip(entries: Array<[string, number]>): string {
 function formatExpiryNode(node: NodeData): string {
   const days = getExpiryDays(node)
   if (days === null)
-    return `${node.name}: ${t('未知')}`
+    return `${node.name}: ${t('nodes.unknown')}`
   if (days <= 0)
-    return `${node.name}: ${t('已过期')}`
-  return `${node.name}: ${days === 1 ? t('1 天') : t('{days} 天', { days })}`
+    return `${node.name}: ${t('common.expired')}`
+  return `${node.name}: ${t('common.days', { days })}`
 }
 
 function getNodePeriodCostCNY(node: NodeData, periodDays: number): number {
@@ -421,7 +421,7 @@ const formattedTotalValue = computed(() => {
 })
 const totalValueTooltip = computed(() => {
   const amount = showPrice.value ? `${formattedTotalValue.value.symbol}${formattedTotalValue.value.value}` : '***'
-  return `${t('总价值')}\n${amount}`
+  return `${t('nodes.totalValue')}\n${amount}`
 })
 
 const trafficPeakCard = computed(() => formatTopNodeSpeed(trafficPeak.value))
@@ -443,7 +443,7 @@ const currentDateText = computed(() => currentTime.value.toLocaleDateString(loca
 const connectionPeakTooltip = computed(() => {
   const metric = connectionPeakNode.value
   if (!metric)
-    return t('暂无数据')
+    return t('common.emptyData')
   return `${metric.node.name}\nTCP ${formatCount(metric.node.connections || 0)}\nUDP ${formatCount(metric.node.connections_udp || 0)}`
 })
 const monthlyCostCard = computed(() => formatCostCard(monthlyCostCNY.value))
@@ -454,7 +454,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'currentTime':
       return {
         key: 'currentTime',
-        label: t('当前时间'),
+        label: t('nodes.localTime'),
         icon: 'tabler:clock',
         value: currentTimeText.value,
         tooltip: currentDateText.value,
@@ -462,7 +462,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'memory':
       return {
         key: 'memory',
-        label: t('内存用量'),
+        label: t('nodes.memoryUsed'),
         icon: 'icon-park-outline:memory',
         value: formattedMemoryUsed.value.value,
         unit: `${formattedMemoryUsed.value.unit} / ${formattedMemoryTotal.value.value} ${formattedMemoryTotal.value.unit}`,
@@ -470,7 +470,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'disk':
       return {
         key: 'disk',
-        label: t('硬盘用量'),
+        label: t('nodes.diskUsed'),
         icon: 'tabler:server-2',
         value: formattedDiskUsed.value.value,
         unit: `${formattedDiskUsed.value.unit} / ${formattedDiskTotal.value.value} ${formattedDiskTotal.value.unit}`,
@@ -478,7 +478,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'remainingValue':
       return {
         key: 'remainingValue',
-        label: t('剩余价值'),
+        label: t('common.remainingValue'),
         icon: 'tabler:cash',
         value: showPrice.value ? `${formattedRemainingValue.value.symbol}${formattedRemainingValue.value.value}` : '***',
         tooltip: totalValueTooltip.value,
@@ -487,7 +487,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'totalTraffic':
       return {
         key: 'totalTraffic',
-        label: t('累计流量'),
+        label: t('common.cumulativeTraffic'),
         icon: 'tabler:download',
         value: totalTrafficTooltip.value.value,
         unit: totalTrafficTooltip.value.unit,
@@ -496,7 +496,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'uploadSpeed':
       return {
         key: 'uploadSpeed',
-        label: t('实时上行'),
+        label: t('common.upload'),
         icon: 'tabler:chevrons-up',
         value: formattedSpeedUp.value.value,
         unit: formattedSpeedUp.value.unit,
@@ -504,7 +504,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'downloadSpeed':
       return {
         key: 'downloadSpeed',
-        label: t('实时下行'),
+        label: t('common.download'),
         icon: 'tabler:chevrons-down',
         value: formattedSpeedDown.value.value,
         unit: formattedSpeedDown.value.unit,
@@ -512,7 +512,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'onlineNodes':
       return {
         key: 'onlineNodes',
-        label: t('在线节点'),
+        label: t('nodes.online'),
         icon: 'tabler:activity-heartbeat',
         value: formatCount(onlineNodeCount.value),
         unit: `/ ${formatCount(totalNodeCount.value)}`,
@@ -520,7 +520,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'avgCpu':
       return {
         key: 'avgCpu',
-        label: t('平均 CPU'),
+        label: t('nodes.avgCpu'),
         icon: 'tabler:cpu',
         value: formatDecimal(avgCpu.value),
         unit: '%',
@@ -528,7 +528,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'avgGpu':
       return {
         key: 'avgGpu',
-        label: t('平均 GPU'),
+        label: t('nodes.avgGpu'),
         icon: 'tabler:device-desktop-analytics',
         value: avgGpu.value === null ? '-' : formatDecimal(avgGpu.value),
         unit: avgGpu.value === null ? undefined : '%',
@@ -537,7 +537,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'avgLoad':
       return {
         key: 'avgLoad',
-        label: t('平均负载'),
+        label: t('nodes.avgLoad'),
         icon: 'tabler:chart-line',
         value: formatDecimal(avgLoad.value, 2),
         tooltip: `1m ${formatDecimal(avgLoad.value, 2)}\n5m ${formatDecimal(avgLoad5.value, 2)}\n15m ${formatDecimal(avgLoad15.value, 2)}`,
@@ -545,7 +545,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'swap':
       return {
         key: 'swap',
-        label: t('交换内存'),
+        label: t('common.swap'),
         icon: 'icon-park-outline:switch',
         value: formattedSwapUsed.value.value,
         unit: `${formattedSwapUsed.value.unit} / ${formattedSwapTotal.value.value} ${formattedSwapTotal.value.unit}`,
@@ -553,14 +553,14 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'processes':
       return {
         key: 'processes',
-        label: t('进程总数'),
+        label: t('nodes.processes'),
         icon: 'tabler:list-numbers',
         value: formatCount(totalProcesses.value),
       }
     case 'connections':
       return {
         key: 'connections',
-        label: t('连接数'),
+        label: t('common.connections'),
         icon: 'tabler:plug-connected',
         value: formatCount(totalConnectionsTcp.value + totalConnectionsUdp.value),
         tooltip: `TCP ${formatCount(totalConnectionsTcp.value)}\nUDP ${formatCount(totalConnectionsUdp.value)}`,
@@ -568,15 +568,15 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'cpuCores':
       return {
         key: 'cpuCores',
-        label: t('CPU 核心'),
+        label: t('nodes.cpuCores'),
         icon: 'tabler:chip',
         value: formatCount(totalCpuCores.value),
-        unit: locale.value === 'zh-CN' ? 'Core' : undefined,
+        unit: languageMeta.value.coreUnit,
       }
     case 'gpuNodes':
       return {
         key: 'gpuNodes',
-        label: t('GPU 节点'),
+        label: t('nodes.gpuNodes'),
         icon: 'tabler:device-imac',
         value: formatCount(gpuNodes.value.length),
         unit: `/ ${formatCount(totalNodeCount.value)}`,
@@ -585,7 +585,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'gpuPeakNode':
       return {
         key: 'gpuPeakNode',
-        label: t('GPU 峰值'),
+        label: t('nodes.gpuPeak'),
         icon: 'tabler:chart-histogram',
         value: gpuPeakCard.value.value,
         unit: gpuPeakCard.value.unit,
@@ -594,18 +594,18 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'trafficQuota':
       return {
         key: 'trafficQuota',
-        label: t('流量配额'),
+        label: t('common.trafficQuota'),
         icon: 'tabler:gauge',
         value: trafficQuota.value.limit > 0 ? formatDecimal(trafficQuotaPercentage.value) : '-',
         unit: trafficQuota.value.limit > 0 ? '%' : undefined,
         tooltip: trafficQuota.value.limit > 0
           ? `${formatBytesText(trafficQuota.value.used)} / ${formatBytesText(trafficQuota.value.limit)}`
-          : t('无限流量'),
+          : t('common.unlimitedTraffic'),
       }
     case 'trafficPeak':
       return {
         key: 'trafficPeak',
-        label: t('实时峰值'),
+        label: t('nodes.speedPeak'),
         icon: 'tabler:activity',
         value: trafficPeakCard.value.value,
         unit: trafficPeakCard.value.unit,
@@ -614,7 +614,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'uploadPeakNode':
       return {
         key: 'uploadPeakNode',
-        label: t('上行最高'),
+        label: t('nodes.uploadPeak'),
         icon: 'tabler:arrow-big-up-lines',
         value: uploadPeakCard.value.value,
         unit: uploadPeakCard.value.unit,
@@ -623,7 +623,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'downloadPeakNode':
       return {
         key: 'downloadPeakNode',
-        label: t('下行最高'),
+        label: t('nodes.downloadPeak'),
         icon: 'tabler:arrow-big-down-lines',
         value: downloadPeakCard.value.value,
         unit: downloadPeakCard.value.unit,
@@ -632,7 +632,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'offlineNodes':
       return {
         key: 'offlineNodes',
-        label: t('离线节点'),
+        label: t('nodes.offline'),
         icon: 'tabler:plug-connected-x',
         value: formatCount(offlineNodes.value.length),
         unit: `/ ${formatCount(totalNodeCount.value)}`,
@@ -641,7 +641,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'highLoadNodes':
       return {
         key: 'highLoadNodes',
-        label: t('高负载节点'),
+        label: t('nodes.highLoad'),
         icon: 'tabler:alert-triangle',
         value: formatCount(highLoadNodes.value.length),
         unit: `/ ${formatCount(onlineNodeCount.value)}`,
@@ -653,7 +653,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'expiringNodes':
       return {
         key: 'expiringNodes',
-        label: t('即将到期'),
+        label: t('common.expiring'),
         icon: 'tabler:calendar-exclamation',
         value: formatCount(expiringNodes.value.length),
         unit: nodeUnit(expiringNodes.value.length),
@@ -662,7 +662,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'trafficWarnings':
       return {
         key: 'trafficWarnings',
-        label: t('流量预警'),
+        label: t('common.trafficAlerts'),
         icon: 'tabler:traffic-cone',
         value: formatCount(trafficWarningNodes.value.length),
         unit: nodeUnit(trafficWarningNodes.value.length),
@@ -671,7 +671,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'connectionPeakNode':
       return {
         key: 'connectionPeakNode',
-        label: t('连接峰值'),
+        label: t('nodes.connectionPeak'),
         icon: 'tabler:plug-connected',
         value: connectionPeakNode.value ? formatCount(connectionPeakNode.value.value) : '-',
         tooltip: connectionPeakTooltip.value,
@@ -679,16 +679,16 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'regionDistribution':
       return {
         key: 'regionDistribution',
-        label: t('地区分布'),
+        label: t('nodes.regions'),
         icon: 'tabler:map-pin',
         value: formatCount(regionDistribution.value.length),
-        unit: locale.value === 'zh-CN' ? '个' : undefined,
+        unit: languageMeta.value.regionUnit,
         tooltip: formatDistributionTooltip(regionDistribution.value),
       }
     case 'systemDistribution':
       return {
         key: 'systemDistribution',
-        label: t('系统分布'),
+        label: t('nodes.topOs'),
         icon: 'tabler:device-desktop',
         value: systemDistribution.value[0]?.[0] ?? '-',
         unit: systemDistribution.value[0] ? formatNodeCount(systemDistribution.value[0][1]) : undefined,
@@ -697,7 +697,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'virtualizationDistribution':
       return {
         key: 'virtualizationDistribution',
-        label: t('虚拟化'),
+        label: t('common.virtualization'),
         icon: 'tabler:box-multiple',
         value: virtualizationDistribution.value[0]?.[0] ?? '-',
         unit: virtualizationDistribution.value[0] ? formatNodeCount(virtualizationDistribution.value[0][1]) : undefined,
@@ -706,7 +706,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'monthlyCost':
       return {
         key: 'monthlyCost',
-        label: t('月费用估算'),
+        label: t('nodes.monthlyCost'),
         icon: 'tabler:calendar-dollar',
         value: monthlyCostCard.value.value,
         unit: monthlyCostCard.value.unit,
@@ -714,7 +714,7 @@ function getCardDefinition(key: GeneralCardKey): GeneralMetricCard {
     case 'yearlyCost':
       return {
         key: 'yearlyCost',
-        label: t('年费用估算'),
+        label: t('nodes.yearlyCost'),
         icon: 'tabler:receipt-2',
         value: yearlyCostCard.value.value,
         unit: yearlyCostCard.value.unit,
@@ -867,16 +867,16 @@ onMounted(async () => {
         :data-general-card-key="card.key"
         hoverable
         :class="[cardClass, getCardPositionClass(index), card.action && 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring']"
-        :content-class="locale === 'en-US' ? 'h-full !p-2 sm:!p-3' : 'h-full !p-3'"
+        :content-class="languageMeta.wrapLabels ? 'h-full !p-2 sm:!p-3' : 'h-full !p-3'"
         :role="card.action ? 'button' : undefined"
         :tabindex="card.action ? 0 : undefined"
-        :aria-label="card.action ? t('查看{label}明细', { label: card.label }) : undefined"
+        :aria-label="card.action ? t('nodes.cardDetails', { label: card.label }) : undefined"
         @click="activateCard(card)"
         @keydown="handleCardKeydown($event, card)"
       >
         <div class="flex h-full flex-col justify-between gap-1">
-          <div class="flex items-start justify-between gap-2" :class="locale === 'en-US' && 'metric-heading-en'">
-            <span class="text-xs font-medium text-muted-foreground" :class="locale === 'zh-CN' ? 'tracking-wider truncate' : 'leading-tight'">{{ card.label }}</span>
+          <div class="flex items-start justify-between gap-2" :class="languageMeta.wrapLabels && 'metric-heading-wrap'">
+            <span class="text-xs font-medium text-muted-foreground" :class="!languageMeta.wrapLabels ? 'tracking-wider truncate' : 'leading-tight'">{{ card.label }}</span>
             <Icon
               :icon="card.icon" :width="20" :height="20"
               class="shrink-0 text-slate-500/20 group-hover:text-slate-500 transition-colors"
@@ -893,7 +893,7 @@ onMounted(async () => {
               <div
                 :key="`${card.key}-${summaryTransitionKey}`"
                 class="flex items-baseline gap-1 min-w-0"
-                :class="locale === 'en-US' && 'flex-wrap gap-y-0 leading-tight'"
+                :class="languageMeta.wrapLabels && 'flex-wrap gap-y-0 leading-tight'"
                 :style="getMetricSwitchStyle(index)"
               >
                 <span class="text-md md:text-2xl font-bold leading-none tracking-tight truncate">
@@ -928,18 +928,18 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.metric-heading-en {
+.metric-heading-wrap {
   container-type: inline-size;
 }
 
 @container (width < 8.5rem) {
-  .metric-heading-en > svg {
+  .metric-heading-wrap > svg {
     display: none;
   }
 }
 
 @container (width < 5rem) {
-  .metric-heading-en > span {
+  .metric-heading-wrap > span {
     font-size: 11px;
     overflow-wrap: anywhere;
   }

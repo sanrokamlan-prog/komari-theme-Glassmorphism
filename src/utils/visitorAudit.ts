@@ -28,21 +28,21 @@ const WINDOWS_REGEX = /Windows/i
 const MACOS_REGEX = /Macintosh|Mac OS X/i
 const LINUX_REGEX = /Linux/i
 const EVENT_META: Record<string, { label: MessageKey, icon: string }> = {
-  page_view: { label: '页面访问', icon: 'tabler:eye' },
-  node_open: { label: '打开节点', icon: 'tabler:server' },
-  search: { label: '节点搜索', icon: 'tabler:search' },
-  search_clear: { label: '清空搜索', icon: 'tabler:search-off' },
-  group_change: { label: '切换分组', icon: 'tabler:category' },
-  filter_change: { label: '快捷筛选', icon: 'tabler:filter' },
-  view_mode_change: { label: '切换视图', icon: 'tabler:layout-grid' },
-  admin_entry_click: { label: '进入后台', icon: 'tabler:settings' },
-  home_tool_open: { label: '打开工具', icon: 'tabler:tool' },
-  audit_refresh: { label: '刷新审计', icon: 'tabler:refresh' },
-  audit_page_change: { label: '审计翻页', icon: 'tabler:chevrons-right' },
-  audit_export_json: { label: '导出审计 JSON', icon: 'tabler:braces' },
-  audit_export_csv: { label: '导出审计 CSV', icon: 'tabler:file-spreadsheet' },
-  export_json: { label: '导出 JSON', icon: 'tabler:braces' },
-  export_csv: { label: '导出 CSV', icon: 'tabler:file-spreadsheet' },
+  page_view: { label: 'tools.pageView', icon: 'tabler:eye' },
+  node_open: { label: 'tools.nodeOpen', icon: 'tabler:server' },
+  search: { label: 'tools.search', icon: 'tabler:search' },
+  search_clear: { label: 'common.clearSearch', icon: 'tabler:search-off' },
+  group_change: { label: 'tools.groupChange', icon: 'tabler:category' },
+  filter_change: { label: 'tools.quickFilter', icon: 'tabler:filter' },
+  view_mode_change: { label: 'tools.viewChange', icon: 'tabler:layout-grid' },
+  admin_entry_click: { label: 'tools.adminOpen', icon: 'tabler:settings' },
+  home_tool_open: { label: 'tools.toolOpen', icon: 'tabler:tool' },
+  audit_refresh: { label: 'tools.auditRefresh', icon: 'tabler:refresh' },
+  audit_page_change: { label: 'tools.auditPage', icon: 'tabler:chevrons-right' },
+  audit_export_json: { label: 'tools.auditJson', icon: 'tabler:braces' },
+  audit_export_csv: { label: 'tools.auditCsv', icon: 'tabler:file-spreadsheet' },
+  export_json: { label: 'tools.exportJson', icon: 'tabler:braces' },
+  export_csv: { label: 'tools.exportCsv', icon: 'tabler:file-spreadsheet' },
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -79,12 +79,12 @@ export function parseVisitorAuditMessage(log: AuditLogEntry): ParsedVisitorAudit
 
 export function getVisitorEventMeta(event: string): VisitorEventMeta {
   const meta = EVENT_META[event]
-  return meta ? { label: t(meta.label), icon: meta.icon } : { label: event || t('访客事件'), icon: 'tabler:activity' }
+  return meta ? { label: t(meta.label), icon: meta.icon } : { label: event || t('tools.visitorEvent'), icon: 'tabler:activity' }
 }
 
 export function summarizeUserAgent(userAgent: string, localize = true): string {
   if (!userAgent)
-    return localize ? t('未知客户端') : '未知客户端'
+    return localize ? t('tools.unknownClient') : 'tools.unknownClient'
 
   const edgeVersion = EDGE_VERSION_REGEX.exec(userAgent)?.[1]
   const firefoxVersion = FIREFOX_VERSION_REGEX.exec(userAgent)?.[1]
@@ -96,7 +96,7 @@ export function summarizeUserAgent(userAgent: string, localize = true): string {
       ? `Firefox ${firefoxVersion}`
       : chromeVersion
         ? `Chrome ${chromeVersion}`
-        : safariVersion ? `Safari ${safariVersion}` : localize ? t('其他浏览器') : '其他浏览器'
+        : safariVersion ? `Safari ${safariVersion}` : localize ? t('tools.otherBrowser') : 'tools.otherBrowser'
   const system = ANDROID_REGEX.test(userAgent)
     ? 'Android'
     : IOS_REGEX.test(userAgent)
@@ -105,7 +105,7 @@ export function summarizeUserAgent(userAgent: string, localize = true): string {
         ? 'Windows'
         : MACOS_REGEX.test(userAgent)
           ? 'macOS'
-          : LINUX_REGEX.test(userAgent) ? 'Linux' : localize ? t('未知系统') : '未知系统'
+          : LINUX_REGEX.test(userAgent) ? 'Linux' : localize ? t('tools.unknownOs') : 'tools.unknownOs'
   return `${browser} · ${system}`
 }
 
