@@ -22,23 +22,25 @@ async function updateGeoState(page: Page, change: { urls?: string, guest?: boole
   }, change)
 }
 
-test('admin entry supports middle click, Ctrl click and normal navigation', async ({ page }) => {
-  await installKomariFixture(page, { hideEarth: true })
-  await page.context().route('**/admin', route => route.fulfill({ contentType: 'text/html', body: '<h1>Admin fixture</h1>' }))
-  await page.goto('/')
-  const entry = page.getByRole('link', { name: '后台管理', exact: true })
-  await expect(entry).toHaveAttribute('href', '/admin')
-  for (const options of [{ button: 'middle' as const }, { modifiers: ['Control' as const] }]) {
-    const popupPromise = page.context().waitForEvent('page')
-    await entry.click(options)
-    const popup = await popupPromise
-    await expect(popup).toHaveURL(/\/admin$/)
-    await expect(page).toHaveURL('http://127.0.0.1:4173/')
-    await popup.close()
-  }
-  await entry.click()
-  await expect(page).toHaveURL(/\/admin$/)
-})
+for (const [statusPageLanguage, name] of [['zh-CN', '后台管理'], ['en-US', 'Admin panel']] as const) {
+  test(`${statusPageLanguage} admin entry supports middle click, Ctrl/Cmd click and normal navigation`, async ({ page }) => {
+    await installKomariFixture(page, { hideEarth: true, themeSettingsOverrides: { statusPageLanguage } })
+    await page.context().route('**/admin', route => route.fulfill({ contentType: 'text/html', body: '<h1>Admin fixture</h1>' }))
+    await page.goto('/')
+    const entry = page.getByRole('link', { name, exact: true })
+    await expect(entry).toHaveAttribute('href', '/admin')
+    for (const options of [{ button: 'middle' as const }, { modifiers: ['ControlOrMeta' as const] }]) {
+      const popupPromise = page.context().waitForEvent('page')
+      await entry.click(options)
+      const popup = await popupPromise
+      await expect(popup).toHaveURL(/\/admin$/)
+      await expect(page).toHaveURL('http://127.0.0.1:4173/')
+      await popup.close()
+    }
+    await entry.click()
+    await expect(page).toHaveURL(/\/admin$/)
+  })
+}
 
 test('geo respects source priority and keeps two Japanese city names separate', async ({ page }) => {
   await installKomariFixture(page, {
