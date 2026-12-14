@@ -3,6 +3,7 @@ import type { useNodePingStats } from '@/composables/useNodePingStats'
 import type { NodeData } from '@/stores/nodes'
 import type { PingTaskInfo } from '@/utils/rpc'
 import { computed, onScopeDispose, shallowRef, toValue, watch } from 'vue'
+import { t } from '@/i18n'
 import { loadPublicPingTasks } from '@/services/metrics.service'
 import { subscribeVisibleRefresh } from '@/services/visibleRefresh.service'
 import { useAppStore } from '@/stores/app'
@@ -61,7 +62,7 @@ export function useThreeNetPing(node: MaybeRefOrGetter<NodeData>, stats: ReturnT
   }))
   const items = computed(() => historyItems.value.map((item) => {
     const sample = toValue(node).ping?.[String(item.id)]
-    const name = sample?.name || tasks.value.find(task => task.id === item.id)?.name || `任务 ${item.id}`
+    const name = sample?.name || tasks.value.find(task => task.id === item.id)?.name || t('任务 {id}', { id: item.id })
     // Use the same one-hour window as the sparkline. A recovered latest sample
     // must not hide packet loss recorded earlier in that window.
     const loss = item.stats.hasData ? item.stats.avgLoss : null
@@ -73,7 +74,7 @@ export function useThreeNetPing(node: MaybeRefOrGetter<NodeData>, stats: ReturnT
       label: shortenPingTaskName(name, `#${item.id}`),
       latencyValue: latency,
       lossValue: loss,
-      latency: latency === null ? '—' : latency < 0 ? '不可达' : `${Math.round(latency)} ms`,
+      latency: latency === null ? '—' : latency < 0 ? t('不可达') : `${Math.round(latency)} ms`,
       loss: loss === null ? '—' : `${loss.toFixed(1)}%`,
       failed,
     }

@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import dayjs from 'dayjs'
 import { computed } from 'vue'
 import VChart from 'vue-echarts'
 import { CardX } from '@/components/ui/card-x'
 import { METRIC_CHART_GRID, METRIC_CHART_LEGEND } from '@/constants/chart'
+import { locale } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { getMetricChartTheme } from '@/utils/chartPalette'
 import { formatBytes } from '@/utils/helper'
@@ -55,7 +57,7 @@ function formatMetricValue(value: number | null | undefined, kind: MetricValueKi
     case 'temperature':
       return `${value.toFixed(1)} °C`
     default:
-      return Math.round(value).toLocaleString('zh-CN')
+      return Math.round(value).toLocaleString(locale.value)
   }
 }
 
@@ -102,7 +104,9 @@ const chartOption = computed(() => ({
         const kind = source?.kind ?? primaryKind.value
         return `<div style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:${item.color};flex:none"></span><span>${escapePingTooltip(item.seriesName)}</span><strong style="margin-left:auto;padding-left:12px">${formatMetricValue(item.data?.[1], kind)}</strong></div>`
       }).join('')
-      return `<div style="margin-bottom:6px;color:var(--color-muted-foreground)">${escapePingTooltip(items[0]?.axisValueLabel ?? '')}</div><div style="display:flex;flex-direction:column;gap:4px">${rows}</div>`
+      const time = items[0]?.data?.[0]
+      const timeLabel = locale.value === 'en-US' && time ? dayjs(time).format('MM/DD/YYYY HH:mm:ss') : items[0]?.axisValueLabel ?? ''
+      return `<div style="margin-bottom:6px;color:var(--color-muted-foreground)">${escapePingTooltip(timeLabel)}</div><div style="display:flex;flex-direction:column;gap:4px">${rows}</div>`
     },
   },
   legend: {
@@ -115,7 +119,13 @@ const chartOption = computed(() => ({
     type: 'time',
     axisLine: { lineStyle: { color: chartThemeColors.value.borderColor } },
     axisTick: { show: false },
-    axisLabel: { color: chartThemeColors.value.textSecondary, fontSize: 11, margin: 12, hideOverlap: true },
+    axisLabel: {
+      color: chartThemeColors.value.textSecondary,
+      fontSize: 11,
+      margin: 12,
+      hideOverlap: true,
+      formatter: locale.value === 'en-US' ? (value: number) => dayjs(value).format('M/D HH:mm') : undefined,
+    },
     splitLine: { show: false },
   },
   yAxis: {

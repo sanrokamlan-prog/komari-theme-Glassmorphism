@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 
 interface VisitorData {
@@ -55,18 +56,18 @@ const visitorProviders: VisitorProvider[] = [
 
 const compactLocation = computed(() => {
   const parts = [visitor.value.city, visitor.value.region].filter(Boolean)
-  return parts.join(', ') || visitor.value.country || (visitorLoading.value ? '定位中' : '未知位置')
+  return parts.join(', ') || visitor.value.country || (visitorLoading.value ? t('定位中') : t('未知位置'))
 })
 
-const displayIp = computed(() => visitor.value.ip || (visitorLoading.value ? '获取中' : '未获取到'))
-const displayCountry = computed(() => visitor.value.country || (visitorLoading.value ? '定位中' : '未知地区'))
-const displayOrg = computed(() => visitor.value.org || (visitorLoading.value ? '正在获取网络信息' : '运营商未知'))
+const displayIp = computed(() => visitor.value.ip || (visitorLoading.value ? t('获取中') : t('未获取到')))
+const displayCountry = computed(() => visitor.value.country || (visitorLoading.value ? t('定位中') : t('未知地区')))
+const displayOrg = computed(() => visitor.value.org || (visitorLoading.value ? t('正在获取网络信息') : t('运营商未知')))
 const welcomeLocation = computed(() => visitor.value.city || visitor.value.country || (visitorLoading.value ? 'your network' : 'unknown location'))
 const visitorStatusText = computed(() => {
   if (visitorLoading.value)
-    return '正在获取访客信息'
+    return t('正在获取访客信息')
   if (visitorFailed.value)
-    return '已显示本地设备信息，公网定位暂未返回'
+    return t('已显示本地设备信息，公网定位暂未返回')
   return `Welcome from ${welcomeLocation.value}!`
 })
 
@@ -338,14 +339,14 @@ function getOsName(): string {
 }
 
 function formatDate(): string {
-  return new Date().toLocaleDateString('zh-CN', {
+  return new Date().toLocaleDateString(appStore.lang, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   })
 }
 
-const siteName = computed(() => appStore.privateFeaturesAllowed ? '尊敬的管理员' : '访客')
+const siteName = computed(() => appStore.privateFeaturesAllowed ? t('尊敬的管理员') : t('访客'))
 </script>
 
 <template>
@@ -396,7 +397,7 @@ const siteName = computed(() => appStore.privateFeaturesAllowed ? '尊敬的管�
           type="button"
           class="size-6 rounded-full flex items-center justify-center
                  hover:bg-black/8 dark:hover:bg-white/10 transition-colors"
-          aria-label="关闭访客信息"
+          :aria-label="t('关闭访客信息')"
           @click="dismiss"
         >
           <Icon icon="icon-park-outline:close" :width="13" :height="13" class="text-muted-foreground" />

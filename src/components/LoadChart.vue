@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MessageKey } from '@/i18n'
 import type { ChartDashboardCardKey } from '@/stores/app'
 import type { NormalizedMetricSeries } from '@/utils/metricSeries'
 import type { RecordFormat } from '@/utils/recordHelper'
@@ -20,6 +21,7 @@ import { useChartTimeRange } from '@/composables/useChartTimeRange'
 import { loadNodeLoadRecords, useNodeLoadStats } from '@/composables/useNodeLoadStats'
 import { METRIC_CHART_GRID, METRIC_CHART_LEGEND } from '@/constants/chart'
 import { LOAD_RECORD_MAX_COUNT } from '@/constants/load'
+import { t } from '@/i18n'
 import { loadMetricDefinitions, loadPublicPingTasks, queryMetrics } from '@/services/metrics.service'
 import { useAppStore } from '@/stores/app'
 import { useNodesStore } from '@/stores/nodes'
@@ -142,7 +144,7 @@ const presetViews = [
   { label: '1 天', hours: 24 },
   { label: '7 天', hours: 168 },
   { label: '30 天', hours: 720 },
-]
+] as const
 
 const {
   availableViews,
@@ -161,7 +163,7 @@ const {
   minExtraHours: 4,
 })
 const selectedHours = computed(() => {
-  const view = availableViews.value.find(v => v.label === selectedView.value)
+  const view = availableViews.value.find(v => v.value === selectedView.value)
   return view?.hours
 })
 const isRealtime = computed(() => selectedView.value === '实时')
@@ -175,7 +177,8 @@ const availableMetricKeys = shallowRef<Set<string>>(new Set())
 const pingTasks = shallowRef<PingTaskInfo[]>([])
 const loading = ref(false)
 const isInitialLoad = ref(true) // 是否为首次加载（用于控制实时模式下的 NSpin 显示）
-const error = ref<string | null>(null)
+const error = shallowRef<Error | MessageKey | null>(null)
+const errorMessage = computed(() => error.value instanceof Error ? error.value.message : error.value ? t(error.value) : '')
 let lastRealtimeMetricFetchAt = 0
 
 // 节点信息
@@ -198,17 +201,17 @@ const diskPredictionSummary = computed(() => {
   if (prediction) {
     const days = Math.max(0, Math.ceil(prediction.daysUntilFull))
     return days <= 0
-      ? '预计已满'
-      : `预计 ${days} 天后满`
+      ? t('预计已满')
+      : days === 1 ? t('预计 1 天后满') : t('预计 {days} 天后满', { days })
   }
 
   const state = diskPredictionState.value
   if (state.reason === 'no_samples')
-    return '暂无趋势'
+    return t('暂无趋势')
   if (state.reason === 'insufficient_samples')
-    return '样本不足'
+    return t('样本不足')
   if (state.reason === 'insufficient_duration')
-    return '趋势积累中'
+    return t('趋势积累中')
   return ''
 })
 
@@ -601,7 +604,7 @@ async function fetchRecentData() {
     remoteData.value = records.slice(-maxLength)
   }
   catch (err) {
-    error.value = err instanceof Error ? err.message : '获取数据失败'
+    error.value = err instanceof Error ? err : '获取数据失败'
     remoteData.value = []
   }
   finally {
@@ -646,7 +649,7 @@ async function fetchHistoryData() {
     }
   }
   catch (err) {
-    error.value = err instanceof Error ? err.message : '获取数据失败'
+    error.value = err instanceof Error ? err : '获取数据失败'
     remoteData.value = []
     metricData.value = null
     rawMetricSeries.value = []
@@ -756,21 +759,21 @@ function gpuDeviceEntries(): Array<{ index: number, name: string }> {
 }
 
 const trafficChartSeries = computed<MetricChartSeriesData[]>(() => [
-  recordMetricSeries('累计下载', chartColors.quinary, 'bytes', record => record.net_total_down),
-  recordMetricSeries('累计上传', chartColors.quaternary, 'bytes', record => record.net_total_up),
-  recordMetricSeries('周期下载', chartColors.tertiary, 'bytes', record => record.traffic_down, true),
-  recordMetricSeries('周期上传', chartColors.secondary, 'bytes', record => record.traffic_up, true),
+  recordMetricSeries(t('累计下载'), chartColors.quinary, 'bytes', record => record.net_total_down),
+  recordMetricSeries(t('累计上传'), chartColors.quaternary, 'bytes', record => record.net_total_up),
+  recordMetricSeries(t('周期下载'), chartColors.tertiary, 'bytes', record => record.traffic_down, true),
+  recordMetricSeries(t('周期上传'), chartColors.secondary, 'bytes', record => record.traffic_up, true),
 ].filter(seriesHasData))
 
 const gpuMemoryChartSeries = computed<MetricChartSeriesData[]>(() => gpuDeviceEntries().flatMap((device, index) => {
   const used = recordMetricSeries(
-    `${device.name} 已用`,
+    t('{name} 已用', { name: device.name }),
     metricSeriesColors[index * 2 % metricSeriesColors.length]!,
     'bytes',
     record => record.gpu_detailed?.[device.index]?.mem_used,
   )
   const total = recordMetricSeries(
-    `${device.name} 总量`,
+    t('{name} 总量', { name: device.name }),
     metricSeriesColors[(index * 2 + 1) % metricSeriesColors.length]!,
     'bytes',
     record => record.gpu_detailed?.[device.index]?.mem_total,
@@ -780,10 +783,10 @@ const gpuMemoryChartSeries = computed<MetricChartSeriesData[]>(() => gpuDeviceEn
 }))
 
 const temperatureChartSeries = computed<MetricChartSeriesData[]>(() => {
-  const series = [recordMetricSeries('系统温度', chartColors.secondary, 'temperature', record => record.temp)]
+  const series = [recordMetricSeries(t('系统温度'), chartColors.secondary, 'temperature', record => record.temp)]
   if (appStore.gpuChartEnabled) {
     series.push(...gpuDeviceEntries().map((device, index) => recordMetricSeries(
-      `${device.name} 温度`,
+      t('{name} 温度', { name: device.name }),
       metricSeriesColors[index % metricSeriesColors.length]!,
       'temperature',
       record => record.gpu_detailed?.[device.index]?.temperature,
@@ -799,7 +802,7 @@ function pingSeries(metricKey: 'ping.latency_ms' | 'ping.loss'): MetricChartSeri
     .map<MetricChartSeriesData>((series, index) => {
       const tags = metricTags(series)
       const taskId = String(tags.task_id ?? tags.task ?? '')
-      const taskName = pingTaskLabels.value.get(Number(taskId)) || pingTaskMap.value.get(taskId)?.name || (taskId ? `任务 ${taskId}` : `Ping ${index + 1}`)
+      const taskName = pingTaskLabels.value.get(Number(taskId)) || pingTaskMap.value.get(taskId)?.name || (taskId ? t('任务 {id}', { id: taskId }) : `Ping ${index + 1}`)
       return {
         name: taskName,
         color: metricSeriesColors[index % metricSeriesColors.length]!,
@@ -908,15 +911,15 @@ const cpuChartOption = computed(() => ({
         if (item.seriesName === 'CPU') {
           html += `<div style="display:flex;align-items:center">${colorDot}<span>CPU</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${item.value?.toFixed(1) ?? '-'}%</span></div>`
         }
-        else if (item.seriesName === '负载') {
-          html += `<div style="display:flex;align-items:center">${colorDot}<span>系统负载</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${item.value?.toFixed(2) ?? '-'}</span></div>`
+        else if (item.seriesName === t('负载')) {
+          html += `<div style="display:flex;align-items:center">${colorDot}<span>${t('系统负载')}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${item.value?.toFixed(2) ?? '-'}</span></div>`
         }
       }
       html += '</div>'
       return html
     },
   },
-  legend: { ...baseLegendConfig.value, data: ['CPU', '负载'] },
+  legend: { ...baseLegendConfig.value, data: ['CPU', t('负载')] },
   grid: METRIC_CHART_GRID,
   xAxis: baseXAxisConfig.value,
   yAxis: [
@@ -930,7 +933,7 @@ const cpuChartOption = computed(() => ({
     },
     {
       ...baseYAxisConfig.value,
-      name: '负载',
+      name: t('负载'),
       nameTextStyle: { color: chartThemeColors.value.textSecondary, padding: [0, 0, 0, 40] },
       min: 0,
       splitLine: { show: false },
@@ -960,7 +963,7 @@ const cpuChartOption = computed(() => ({
       },
     },
     {
-      name: '负载',
+      name: t('负载'),
       type: 'line',
       data: chartData.value.map(r => r.load),
 
@@ -1007,11 +1010,11 @@ const memoryChartOption = computed(() => ({
         else if (item.seriesName === 'Swap') {
           html += `<div style="display:flex;align-items:center">${colorDot}<span>Swap</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${formatBytes(swapUsed)} (${swapPercent}%)</span></div>`
         }
-        else if (item.seriesName === 'RAM 总量') {
-          html += `<div style="display:flex;align-items:center">${colorDot}<span>RAM 总量</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${formatBytes(ramTotal)}</span></div>`
+        else if (item.seriesName === t('RAM 总量')) {
+          html += `<div style="display:flex;align-items:center">${colorDot}<span>${t('RAM 总量')}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${formatBytes(ramTotal)}</span></div>`
         }
-        else if (item.seriesName === 'Swap 总量') {
-          html += `<div style="display:flex;align-items:center">${colorDot}<span>Swap 总量</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${formatBytes(swapTotal)}</span></div>`
+        else if (item.seriesName === t('Swap 总量')) {
+          html += `<div style="display:flex;align-items:center">${colorDot}<span>${t('Swap 总量')}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${formatBytes(swapTotal)}</span></div>`
         }
       }
       html += '</div>'
@@ -1020,13 +1023,13 @@ const memoryChartOption = computed(() => ({
   },
   legend: {
     ...baseLegendConfig.value,
-    data: ['RAM', 'RAM 总量', 'Swap', 'Swap 总量'],
+    data: ['RAM', t('RAM 总量'), 'Swap', t('Swap 总量')],
   },
   grid: METRIC_CHART_GRID,
   xAxis: baseXAxisConfig.value,
   yAxis: {
     ...baseYAxisConfig.value,
-    name: '内存',
+    name: t('内存'),
     nameTextStyle: { color: chartThemeColors.value.textSecondary, padding: [0, 40, 0, 0] },
     axisLabel: {
       ...baseYAxisConfig.value.axisLabel,
@@ -1056,7 +1059,7 @@ const memoryChartOption = computed(() => ({
       },
     },
     {
-      name: 'RAM 总量',
+      name: t('RAM 总量'),
       type: 'line',
       data: chartData.value.map(r => r.ram_total ?? nodeInfo.value?.mem_total ?? null),
       showSymbol: false,
@@ -1071,7 +1074,7 @@ const memoryChartOption = computed(() => ({
       lineStyle: { width: 1.5, color: chartColors.secondary, cap: 'round' as const },
     },
     {
-      name: 'Swap 总量',
+      name: t('Swap 总量'),
       type: 'line',
       data: chartData.value.map(r => r.swap_total ?? nodeInfo.value?.swap_total ?? null),
       showSymbol: false,
@@ -1106,7 +1109,7 @@ const diskChartOption = computed(() => ({
       html += '<div style="display:flex;flex-direction:column;gap:4px">'
       for (const item of p) {
         const colorDot = `<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${item.color};margin-right:8px;flex-shrink:0"></span>`
-        const text = item.seriesName === '磁盘总量' ? formatBytes(diskTotal) : `${formatBytes(diskUsed)} (${diskPercent}%)`
+        const text = item.seriesName === t('磁盘总量') ? formatBytes(diskTotal) : `${formatBytes(diskUsed)} (${diskPercent}%)`
         html += `<div style="display:flex;align-items:center">${colorDot}<span>${escapePingTooltip(item.seriesName)}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${text}</span></div>`
       }
       html += '</div>'
@@ -1115,13 +1118,13 @@ const diskChartOption = computed(() => ({
   },
   legend: {
     ...baseLegendConfig.value,
-    data: ['磁盘已用', '磁盘总量'],
+    data: [t('磁盘已用'), t('磁盘总量')],
   },
   grid: METRIC_CHART_GRID,
   xAxis: baseXAxisConfig.value,
   yAxis: {
     ...baseYAxisConfig.value,
-    name: '磁盘',
+    name: t('磁盘'),
     nameTextStyle: { color: chartThemeColors.value.textSecondary, padding: [0, 40, 0, 0] },
     axisLabel: {
       ...baseYAxisConfig.value.axisLabel,
@@ -1130,7 +1133,7 @@ const diskChartOption = computed(() => ({
   },
   series: [
     {
-      name: '磁盘已用',
+      name: t('磁盘已用'),
       type: 'line',
       data: chartData.value.map(r => r.disk),
 
@@ -1151,7 +1154,7 @@ const diskChartOption = computed(() => ({
       },
     },
     {
-      name: '磁盘总量',
+      name: t('磁盘总量'),
       type: 'line',
       data: chartData.value.map(r => r.disk_total ?? nodeInfo.value?.disk_total ?? null),
       showSymbol: false,
@@ -1183,7 +1186,7 @@ const networkChartOption = computed(() => ({
 
       for (const item of p) {
         const colorDot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};margin-right:8px;flex-shrink:0"></span>`
-        const label = item.seriesName === '下载' ? '↓ 下载' : '↑ 上传'
+        const label = item.seriesName === t('下载') ? `↓ ${t('下载')}` : `↑ ${t('上传')}`
         html += `<div style="display:flex;align-items:center">${colorDot}<span>${label}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${formatBytes(item.value)}/s</span></div>`
       }
       html += '</div>'
@@ -1192,13 +1195,13 @@ const networkChartOption = computed(() => ({
   },
   legend: {
     ...baseLegendConfig.value,
-    data: ['下载', '上传'],
+    data: [t('下载'), t('上传')],
   },
   grid: METRIC_CHART_GRID,
   xAxis: baseXAxisConfig.value,
   yAxis: {
     ...baseYAxisConfig.value,
-    name: '速度',
+    name: t('速度'),
     nameTextStyle: { color: chartThemeColors.value.textSecondary, padding: [0, 40, 0, 0] },
     axisLabel: {
       ...baseYAxisConfig.value.axisLabel,
@@ -1207,7 +1210,7 @@ const networkChartOption = computed(() => ({
   },
   series: [
     {
-      name: '下载',
+      name: t('下载'),
       type: 'line',
       data: chartData.value.map(r => r.net_in ?? 0),
 
@@ -1215,7 +1218,7 @@ const networkChartOption = computed(() => ({
       lineStyle: { width: 1.5, color: chartColors.quinary, cap: 'round' as const },
     },
     {
-      name: '上传',
+      name: t('上传'),
       type: 'line',
       data: chartData.value.map(r => r.net_out ?? 0),
 
@@ -1282,7 +1285,7 @@ const gpuChartOption = computed(() => ({
   },
   legend: {
     ...baseLegendConfig.value,
-    data: ['GPU 使用率', '显存使用率', ...gpuDeviceUsageEChartSeries.value.map(series => series.name)],
+    data: [t('GPU 使用率'), t('显存使用率'), ...gpuDeviceUsageEChartSeries.value.map(series => series.name)],
   },
   grid: METRIC_CHART_GRID,
   xAxis: baseXAxisConfig.value,
@@ -1296,14 +1299,14 @@ const gpuChartOption = computed(() => ({
   },
   series: [
     {
-      name: 'GPU 使用率',
+      name: t('GPU 使用率'),
       type: 'line',
       data: chartData.value.map(r => r.gpu_usage ?? r.gpu),
       showSymbol: false,
       lineStyle: { width: 1.5, color: chartColors.senary, cap: 'round' as const },
     },
     {
-      name: '显存使用率',
+      name: t('显存使用率'),
       type: 'line',
       data: chartData.value.map(r => r.gpu_memory),
       showSymbol: false,
@@ -1384,7 +1387,7 @@ const connectionsChartOption = computed(() => ({
   xAxis: baseXAxisConfig.value,
   yAxis: {
     ...baseYAxisConfig.value,
-    name: '连接数',
+    name: t('连接数'),
     nameTextStyle: { color: chartThemeColors.value.textSecondary, padding: [0, 40, 0, 0] },
     min: 0,
     axisLabel: {
@@ -1435,17 +1438,17 @@ const processChartOption = computed(() => ({
 
       let html = `<div style="font-weight:600;margin-bottom:6px;color:${chartThemeColors.value.textSecondary}">${timeStr}</div>`
       html += '<div style="display:flex;flex-direction:column;gap:4px">'
-      html += `<div style="display:flex;align-items:center">${colorDot}<span>进程数</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${displayValue}</span></div>`
+      html += `<div style="display:flex;align-items:center">${colorDot}<span>${t('进程数')}</span><span style="margin-left:auto;font-weight:600;margin-left:16px">${displayValue}</span></div>`
       html += '</div>'
       return html
     },
   },
-  legend: { ...baseLegendConfig.value, data: ['进程数'] },
+  legend: { ...baseLegendConfig.value, data: [t('进程数')] },
   grid: METRIC_CHART_GRID,
   xAxis: baseXAxisConfig.value,
   yAxis: {
     ...baseYAxisConfig.value,
-    name: '进程',
+    name: t('进程'),
     nameTextStyle: { color: chartThemeColors.value.textSecondary, padding: [0, 40, 0, 0] },
     min: 0,
     axisLabel: {
@@ -1455,7 +1458,7 @@ const processChartOption = computed(() => ({
   },
   series: [
     {
-      name: '进程数',
+      name: t('进程数'),
       type: 'line',
       data: chartData.value.map(r => r.process ?? 0),
 
@@ -1538,7 +1541,7 @@ onMounted(() => {
       <Tabs v-model="selectedView" class="w-full items-center">
         <TabsList class="h-8 bg-background/50 backdrop-blur-xl pointer-events-auto rounded-md" data-load-chart-range>
           <TabsTrigger
-            v-for="view in availableViews" :key="view.label" :value="view.label"
+            v-for="view in availableViews" :key="view.value" :value="view.value"
             class="h-6.5 text-xs border-none data-[state=active]:text-green-600 shadow-none rounded-sm"
           >
             {{ view.label }}
@@ -1551,13 +1554,13 @@ onMounted(() => {
           <Input
             v-model="customStartInput"
             type="datetime-local"
-            aria-label="负载图开始时间"
+            :aria-label="t('负载图开始时间')"
             class="h-8 bg-background/50 text-xs"
           />
           <Input
             v-model="customEndInput"
             type="datetime-local"
-            aria-label="负载图结束时间"
+            :aria-label="t('负载图结束时间')"
             class="h-8 bg-background/50 text-xs"
           />
           <Button
@@ -1568,22 +1571,22 @@ onMounted(() => {
             class="h-8 text-xs"
             @click="fetchData"
           >
-            应用
+            {{ t('应用') }}
           </Button>
         </div>
         <div v-if="customRangeError" class="text-[11px] text-orange-500">
-          {{ customRangeError }}
+          {{ t(customRangeError) }}
         </div>
       </div>
     </div>
 
     <!-- 内容区域 -->
     <Spinner :show="loading">
-      <div v-if="error" class="text-red-500 py-8 text-center">
-        {{ error }}
+      <div v-if="errorMessage" class="text-red-500 py-8 text-center">
+        {{ errorMessage }}
       </div>
       <div v-else-if="chartData.length === 0 && !loading" class="py-8">
-        <Empty description="暂无负载数据" />
+        <Empty :description="t('暂无负载数据')" />
       </div>
 
       <!-- 图表网格 -->
@@ -1591,7 +1594,7 @@ onMounted(() => {
         <!-- CPU 卡片 -->
         <CardX v-if="isChartCardEnabled('cpu')" size="small" class="bg-background/50 border-none hover:bg-background transition-all rounded-md" data-load-chart-card="cpu" :style="getChartCardStyle('cpu')">
           <template #header>
-            <MetricChartHeader title="CPU 与负载" icon="tabler:cpu" tone="rose">
+            <MetricChartHeader :title="t('CPU 与负载')" icon="tabler:cpu" tone="rose">
               <div v-if="latestStatus?.cpu != null" class="text-xs flex gap-0.5 items-baseline">
                 <span data-latest-cpu>{{ latestStatus.cpu.toFixed(1) }}</span>
                 <span>%</span>
@@ -1607,7 +1610,7 @@ onMounted(() => {
         <!-- 内存卡片 -->
         <CardX v-if="isChartCardEnabled('memory')" size="small" class="bg-background/50 border-none hover:bg-background transition-all rounded-md" :style="getChartCardStyle('memory')">
           <template #header>
-            <MetricChartHeader title="内存与 Swap" icon="tabler:database" tone="violet">
+            <MetricChartHeader :title="t('内存与 Swap')" icon="tabler:database" tone="violet">
               <div class="text-xs flex gap-1 items-baseline">
                 <template v-if="latestStatus?.ram != null">
                   <span>{{ formatBytesSplit(latestStatus.ram).value }}</span>
@@ -1632,7 +1635,7 @@ onMounted(() => {
         <!-- 磁盘卡片 -->
         <CardX v-if="isChartCardEnabled('disk')" size="small" class="bg-background/50 border-none hover:bg-background transition-all rounded-md" :style="getChartCardStyle('disk')">
           <template #header>
-            <MetricChartHeader title="磁盘" icon="tabler:device-floppy" tone="emerald" :subtitle="diskPredictionSummary">
+            <MetricChartHeader :title="t('磁盘')" icon="tabler:device-floppy" tone="emerald" :subtitle="diskPredictionSummary">
               <div class="text-xs flex gap-1 items-baseline shrink-0">
                 <template v-if="latestStatus?.disk != null">
                   <span>{{ formatBytesSplit(latestStatus.disk).value }}</span>
@@ -1656,7 +1659,7 @@ onMounted(() => {
         <!-- 网络卡片 -->
         <CardX v-if="isChartCardEnabled('network')" size="small" class="bg-background/50 border-none hover:bg-background transition-all rounded-md" :style="getChartCardStyle('network')">
           <template #header>
-            <MetricChartHeader :title="isRealtime ? '实时网络' : '网络速率（峰值）'" icon="tabler:network" tone="sky">
+            <MetricChartHeader :title="isRealtime ? t('实时网络') : t('网络速率（峰值）')" icon="tabler:network" tone="sky">
               <div class="text-xs flex gap-2 items-baseline">
                 <span class="flex flex-row items-center justify-center gap-0.5">
                   <Icon icon="tabler:chevron-up" width="12" height="12" />
@@ -1684,7 +1687,7 @@ onMounted(() => {
 
         <MetricSeriesChartCard
           v-if="isChartCardEnabled('traffic')"
-          title="累计与周期流量"
+          :title="t('累计与周期流量')"
           icon="tabler:arrows-transfer-up-down"
           tone="sky"
           :series="trafficChartSeries"
@@ -1694,7 +1697,7 @@ onMounted(() => {
         <!-- GPU 卡片 -->
         <CardX v-if="isChartCardEnabled('gpu')" size="small" class="bg-background/50 border-none hover:bg-background transition-all rounded-md" :style="getChartCardStyle('gpu')">
           <template #header>
-            <MetricChartHeader title="GPU 利用率" icon="tabler:device-desktop-analytics" tone="cyan" :subtitle="getGpuDeviceNames(latestStatus)">
+            <MetricChartHeader :title="t('GPU 利用率')" icon="tabler:device-desktop-analytics" tone="cyan" :subtitle="getGpuDeviceNames(latestStatus)">
               <div class="text-xs flex gap-1 items-baseline shrink-0">
                 <template v-if="latestStatus?.gpu_usage != null || latestStatus?.gpu != null">
                   <span>{{ (latestStatus.gpu_usage ?? latestStatus.gpu ?? 0).toFixed(1) }}</span>
@@ -1711,7 +1714,7 @@ onMounted(() => {
 
         <MetricSeriesChartCard
           v-if="isChartCardEnabled('gpuMemory')"
-          title="GPU 显存"
+          :title="t('GPU 显存')"
           icon="tabler:stack-2"
           tone="violet"
           :series="gpuMemoryChartSeries"
@@ -1720,7 +1723,7 @@ onMounted(() => {
 
         <MetricSeriesChartCard
           v-if="isChartCardEnabled('temperature')"
-          title="温度"
+          :title="t('温度')"
           icon="tabler:temperature"
           tone="orange"
           :series="temperatureChartSeries"
@@ -1730,7 +1733,7 @@ onMounted(() => {
         <!-- 连接数卡片 -->
         <CardX v-if="isChartCardEnabled('connections')" size="small" class="bg-background/50 border-none hover:bg-background transition-all rounded-md" :style="getChartCardStyle('connections')">
           <template #header>
-            <MetricChartHeader title="网络连接" icon="tabler:binary-tree" tone="amber">
+            <MetricChartHeader :title="t('网络连接')" icon="tabler:binary-tree" tone="amber">
               <div class="text-xs flex gap-1 items-baseline">
                 <span>TCP: {{ latestStatus?.connections != null ? Math.round(latestStatus.connections) : '-' }}</span>
                 <span>·</span>
@@ -1746,7 +1749,7 @@ onMounted(() => {
         <!-- 进程卡片 -->
         <CardX v-if="isChartCardEnabled('process')" size="small" class="bg-background/50 border-none hover:bg-background transition-all rounded-md" :style="getChartCardStyle('process')">
           <template #header>
-            <MetricChartHeader title="进程" icon="tabler:activity" tone="slate">
+            <MetricChartHeader :title="t('进程')" icon="tabler:activity" tone="slate">
               <span class="text-xs">
                 {{ latestStatus?.process != null ? Math.round(latestStatus.process) : '-' }}
               </span>
@@ -1759,7 +1762,7 @@ onMounted(() => {
 
         <MetricSeriesChartCard
           v-if="isChartCardEnabled('ping')"
-          title="Ping 延迟"
+          :title="t('Ping 延迟')"
           icon="tabler:radar"
           tone="cyan"
           :series="pingChartSeries"
@@ -1768,7 +1771,7 @@ onMounted(() => {
 
         <MetricSeriesChartCard
           v-if="isChartCardEnabled('pingLoss')"
-          title="Ping 丢包"
+          :title="t('Ping 丢包')"
           icon="tabler:cloud-exclamation"
           tone="rose"
           :series="pingLossChartSeries"

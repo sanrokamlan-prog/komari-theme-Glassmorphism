@@ -9,6 +9,7 @@ import {
   DialogRoot,
   DialogTitle,
 } from 'reka-ui'
+import { t } from '@/i18n'
 
 defineProps<{
   open: boolean
@@ -44,7 +45,7 @@ const emit = defineEmits<{
             <button
               type="button"
               class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="关闭"
+              :aria-label="t('关闭')"
             >
               <Icon icon="tabler:x" width="17" height="17" />
             </button>

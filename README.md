@@ -23,6 +23,10 @@
 
 ---
 
+**English** — Select **English** in the header on the dashboard or a node detail page. Select **简体中文** to switch back. This browser remembers your choice. Node names, groups, notes and announcements stay as entered.
+
+**界面语言** — 默认使用简体中文。点击首页或节点详情页顶部的 **English** 切换到英文，点击 **简体中文** 切回。语言偏好仅保存在当前浏览器，不影响其他访客或独立管理端。
+
 ## 📸 预览
 
 <div align="center">

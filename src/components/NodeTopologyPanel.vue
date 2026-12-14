@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CardX } from '@/components/ui/card-x'
 import { useNodeProviderMetadata } from '@/composables/useNodeProviderMetadata'
+import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { getRegionDisplayName } from '@/utils/regionHelper'
 import { parseTags } from '@/utils/tagHelper'
@@ -82,11 +83,11 @@ function getNodeAsn(node: NodeData): string {
 }
 
 function getNodeOrg(node: NodeData): string {
-  return metadataOf(node)?.geo?.org?.trim() || metadataOf(node)?.provider?.network?.name || '未知网络'
+  return metadataOf(node)?.geo?.org?.trim() || metadataOf(node)?.provider?.network?.name || t('未知网络')
 }
 
 function getNodeProvider(node: NodeData): string {
-  return metadataOf(node)?.provider?.displayName || '未知厂商'
+  return metadataOf(node)?.provider?.displayName || ''
 }
 
 function parseUpstreamRef(text: string): string {
@@ -196,7 +197,7 @@ const downstreamByUuid = computed(() => {
 const asnGroups = computed<AsnGroup[]>(() => {
   const map = new Map<string, AsnGroup>()
   for (const item of topologyNodes.value) {
-    const key = item.asn || `provider:${item.provider}`
+    const key = item.asn || `provider:${item.provider || '未知厂商'}`
     const group = map.get(key) ?? {
       key,
       asn: item.asn || 'Unknown ASN',
@@ -244,8 +245,8 @@ const rootCauseGroups = computed<RootCauseGroup[]>(() => {
   for (const group of byUpstream.values()) {
     groups.push({
       key: `upstream:${group.upstream.uuid}`,
-      title: `${group.upstream.name} 上游异常`,
-      description: `${group.nodes.length} 台下游节点可能受该上游影响，优先检查反代/入口节点。`,
+      title: t('{name} 上游异常', { name: group.upstream.name }),
+      description: t('{count} 台下游节点可能受该上游影响，优先检查反代/入口节点。', { count: group.nodes.length }),
       icon: 'tabler:git-branch-deleted',
       severity: 'critical',
       affectedNodes: group.nodes,
@@ -265,8 +266,8 @@ const rootCauseGroups = computed<RootCauseGroup[]>(() => {
 
     groups.push({
       key: `asn:${asnGroup.key}`,
-      title: `${asnGroup.asn} 批量异常`,
-      description: `${offlineNodes.length} 台同 ASN / 同网络节点离线，可能是机房或线路层面问题。`,
+      title: t('{asn} 批量异常', { asn: asnGroup.asn }),
+      description: t('{count} 台同 ASN / 同网络节点离线，可能是机房或线路层面问题。', { count: offlineNodes.length }),
       icon: 'tabler:network-off',
       severity: 'warning',
       affectedNodes: offlineNodes,
@@ -277,8 +278,8 @@ const rootCauseGroups = computed<RootCauseGroup[]>(() => {
   if (standalone.length > 0) {
     groups.push({
       key: 'standalone',
-      title: '独立离线节点',
-      description: '未发现共同上游或 ASN 聚集特征，更像单机异常。',
+      title: t('独立离线节点'),
+      description: t('未发现共同上游或 ASN 聚集特征，更像单机异常。'),
       icon: 'tabler:server-off',
       severity: 'info',
       affectedNodes: standalone,
@@ -297,9 +298,9 @@ function severityClass(severity: RootCauseGroup['severity']): string {
 }
 
 function getNodeMetaLine(item: TopologyNodeView): string {
-  return [getRegionDisplayName(item.node.region), item.asn, item.provider]
+  return [getRegionDisplayName(item.node.region), item.asn, item.provider || t('未知厂商')]
     .filter(Boolean)
-    .join(' · ') || '未知网络'
+    .join(' · ') || t('未知网络')
 }
 </script>
 
@@ -308,7 +309,7 @@ function getNodeMetaLine(item: TopologyNodeView): string {
     <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          节点
+          {{ t('节点') }}
         </div>
         <div class="mt-1 text-2xl font-bold">
           {{ props.nodes.length }}
@@ -316,7 +317,7 @@ function getNodeMetaLine(item: TopologyNodeView): string {
       </CardX>
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          在线 / 离线
+          {{ t('在线 / 离线') }}
         </div>
         <div class="mt-1 text-2xl font-bold">
           <span class="text-green-600">{{ totalOnline }}</span> / <span class="text-red-500">{{ totalOffline }}</span>
@@ -324,7 +325,7 @@ function getNodeMetaLine(item: TopologyNodeView): string {
       </CardX>
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          ASN / 网络
+          {{ t('ASN / 网络') }}
         </div>
         <div class="mt-1 text-2xl font-bold">
           {{ asnGroups.length }}
@@ -332,7 +333,7 @@ function getNodeMetaLine(item: TopologyNodeView): string {
       </CardX>
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          拓扑边
+          {{ t('拓扑边') }}
         </div>
         <div class="mt-1 text-2xl font-bold">
           {{ tagEdges.length || asnEdges }}
@@ -343,15 +344,15 @@ function getNodeMetaLine(item: TopologyNodeView): string {
     <div class="flex flex-wrap gap-2">
       <Button size="sm" variant="ghost" class="bg-background/50" :class="activeMode === 'asn' && 'text-green-600 bg-background'" @click="activeMode = 'asn'">
         <Icon icon="tabler:world-share" width="14" height="14" />
-        ASN / BGP 视图
+        {{ t('ASN / BGP 视图') }}
       </Button>
       <Button size="sm" variant="ghost" class="bg-background/50" :class="activeMode === 'tags' && 'text-green-600 bg-background'" @click="activeMode = 'tags'">
         <Icon icon="tabler:git-branch" width="14" height="14" />
-        标签上游视图
+        {{ t('标签上游视图') }}
       </Button>
       <Button size="sm" variant="ghost" class="bg-background/50" :class="activeMode === 'rootcause' && 'text-green-600 bg-background'" @click="activeMode = 'rootcause'">
         <Icon icon="tabler:alert-triangle" width="14" height="14" />
-        根因分组
+        {{ t('根因分组') }}
       </Button>
     </div>
 
@@ -359,10 +360,10 @@ function getNodeMetaLine(item: TopologyNodeView): string {
       <template #header>
         <div>
           <div class="font-semibold">
-            ASN / BGP 拓扑
+            {{ t('ASN / BGP 拓扑') }}
           </div>
           <div class="text-xs text-muted-foreground">
-            按 IP ASN / Org 聚合，模拟 bgp.tools 这类站点的 ASN → 节点关系。
+            {{ t('按 IP ASN / Org 聚合，模拟 bgp.tools 这类站点的 ASN → 节点关系。') }}
           </div>
         </div>
       </template>
@@ -374,7 +375,7 @@ function getNodeMetaLine(item: TopologyNodeView): string {
               Internet / BGP
             </div>
             <div class="text-xs text-muted-foreground">
-              公网路由入口
+              {{ t('公网路由入口') }}
             </div>
           </div>
           <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -389,11 +390,11 @@ function getNodeMetaLine(item: TopologyNodeView): string {
                     {{ group.org }}
                   </div>
                   <div class="truncate text-[11px] text-muted-foreground/80">
-                    {{ group.provider }}
+                    {{ group.provider || t('未知厂商') }}
                   </div>
                 </div>
                 <Badge variant="outline" class="rounded-md text-[11px]">
-                  {{ group.nodes.length }} 台
+                  {{ t('{count} 台', { count: group.nodes.length }) }}
                 </Badge>
               </div>
               <div class="mt-3 flex flex-wrap gap-1.5">
@@ -418,15 +419,15 @@ function getNodeMetaLine(item: TopologyNodeView): string {
       <template #header>
         <div>
           <div class="font-semibold">
-            标签上游拓扑
+            {{ t('标签上游拓扑') }}
           </div>
           <div class="text-xs text-muted-foreground">
-            在节点标签里写 <span class="font-mono">upstream:节点名</span> / <span class="font-mono">上游:节点名</span> 后自动连线。
+            {{ t('在节点标签里写') }} <span class="font-mono">{{ t('upstream:节点名') }}</span> / <span class="font-mono">{{ t('上游:节点名') }}</span> {{ t('后自动连线。') }}
           </div>
         </div>
       </template>
       <div v-if="tagEdges.length === 0" class="rounded-lg bg-slate-500/5 p-4 text-sm text-muted-foreground">
-        还没有解析到 upstream 标签；未配置时会把所有节点视为根节点。
+        {{ t('还没有解析到 upstream 标签；未配置时会把所有节点视为根节点。') }}
       </div>
       <div class="grid gap-4 lg:grid-cols-2">
         <div v-for="item in rootTagNodes" :key="item.node.uuid" class="rounded-xl border border-border/60 bg-background/55 p-3">
@@ -441,7 +442,7 @@ function getNodeMetaLine(item: TopologyNodeView): string {
               </div>
             </div>
             <Badge variant="outline" class="rounded-md text-[11px]">
-              根节点
+              {{ t('根节点') }}
             </Badge>
           </div>
           <div v-if="downstreamByUuid.get(item.node.uuid)?.length" class="mt-3 border-l border-border/70 pl-3">
@@ -472,7 +473,7 @@ function getNodeMetaLine(item: TopologyNodeView): string {
               {{ group.description }}
             </div>
             <div v-if="group.upstream" class="mt-2 text-xs text-muted-foreground">
-              上游：{{ group.upstream.name }}
+              {{ t('上游：{name}', { name: group.upstream.name }) }}
             </div>
             <div class="mt-3 flex flex-wrap gap-1.5">
               <Badge v-for="node in group.affectedNodes" :key="node.uuid" variant="outline" class="rounded-md bg-background/60 text-[11px]">
@@ -484,7 +485,7 @@ function getNodeMetaLine(item: TopologyNodeView): string {
       </CardX>
       <CardX v-if="rootCauseGroups.length === 0" class="border-none bg-background/50">
         <div class="py-8 text-center text-sm text-muted-foreground">
-          当前没有离线节点，暂未形成根因分组。
+          {{ t('当前没有离线节点，暂未形成根因分组。') }}
         </div>
       </CardX>
     </div>

@@ -14,6 +14,7 @@ import {
   SelectValue,
   SelectViewport,
 } from 'reka-ui'
+import { t } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 export interface SelectOption {
@@ -32,7 +33,7 @@ const props = withDefaults(defineProps<{
   contentClass?: HTMLAttributes['class']
 }>(), {
   modelValue: undefined,
-  placeholder: '请选择',
+  placeholder: undefined,
   ariaLabel: undefined,
   disabled: false,
   class: undefined,
@@ -62,7 +63,7 @@ function handleValueChange(value: unknown) {
         props.class,
       )"
     >
-      <SelectValue :placeholder="placeholder" class="min-w-0 truncate text-left" />
+      <SelectValue :placeholder="placeholder ?? t('请选择')" class="min-w-0 truncate text-left" />
       <Icon icon="tabler:chevron-down" width="14" height="14" class="shrink-0 text-muted-foreground" />
     </SelectTrigger>
 

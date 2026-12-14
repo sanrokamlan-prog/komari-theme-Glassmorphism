@@ -1,3 +1,6 @@
+import type { MessageKey } from '@/i18n'
+import { t } from '@/i18n'
+
 const CPU_TRADEMARK_PATTERN = /\((?:r|tm|c)\)/gi
 const CPU_WORD_PATTERN = /\bcpu\b/gi
 const CPU_CORE_SUFFIX_PATTERN = /\s+\d+-core processor\b.*$/i
@@ -20,13 +23,15 @@ const LOW_POWER_CPU_PATTERN = /\b(?:(?:intel\s+)?n(?:50|95|97|100|150|200|250|30
 
 export type CpuBenchmarkTier = 'S' | 'A' | 'B' | 'C' | 'D' | '?'
 
-export interface CpuBenchmarkRating {
+export interface CpuBenchmarkRating<Text extends string = string> {
   tier: CpuBenchmarkTier
-  label: string
-  description: string
+  label: Text
+  description: Text
 }
 
-const CPU_TIER_DETAILS: Record<CpuBenchmarkTier, Omit<CpuBenchmarkRating, 'tier'>> = {
+type CpuRatingKeys = CpuBenchmarkRating<MessageKey>
+
+const CPU_TIER_DETAILS: Record<CpuBenchmarkTier, Omit<CpuRatingKeys, 'tier'>> = {
   'S': { label: '顶级', description: '近代旗舰或高密度计算平台' },
   'A': { label: '高性能', description: '近代高性能服务器或桌面平台' },
   'B': { label: '主流', description: '仍具实用价值的主流平台' },
@@ -35,18 +40,18 @@ const CPU_TIER_DETAILS: Record<CpuBenchmarkTier, Omit<CpuBenchmarkRating, 'tier'
   '?': { label: '未收录', description: '型号不足以完成本地近似分级' },
 }
 
-function rating(tier: CpuBenchmarkTier): CpuBenchmarkRating {
+function rating(tier: CpuBenchmarkTier): CpuRatingKeys {
   return { tier, ...CPU_TIER_DETAILS[tier] }
 }
 
-function contextualizeRating(name: string, result: CpuBenchmarkRating): CpuBenchmarkRating {
+function contextualizeRating(name: string, result: CpuRatingKeys): CpuRatingKeys {
   if (result.tier === '?')
     return result
 
   const tierIndex = { S: 0, A: 1, B: 2, C: 3, D: 4 }[result.tier]
-  const serverLabels = ['旗舰服务器级', '高端服务器级', '中端服务器级', '入门服务器级', '老旧服务器级']
-  const consumerLabels = ['旗舰消费级', '高端消费级', '中端消费级', '入门消费级', '老旧消费级']
-  const cloudLabels = ['旗舰云计算级', '高端云计算级', '云原生 ARM 级', '入门 ARM 级', '老旧 ARM 级']
+  const serverLabels: MessageKey[] = ['旗舰服务器级', '高端服务器级', '中端服务器级', '入门服务器级', '老旧服务器级']
+  const consumerLabels: MessageKey[] = ['旗舰消费级', '高端消费级', '中端消费级', '入门消费级', '老旧消费级']
+  const cloudLabels: MessageKey[] = ['旗舰云计算级', '高端云计算级', '云原生 ARM 级', '入门 ARM 级', '老旧 ARM 级']
 
   if (VIRTUAL_CPU_PATTERN.test(name))
     return { ...result, label: '虚拟化通用' }
@@ -65,7 +70,7 @@ function digitsFromModel(model: string): string {
   return model.replace(NON_DIGIT_PATTERN, '')
 }
 
-function rateAmdEpyc(name: string): CpuBenchmarkRating | null {
+function rateAmdEpyc(name: string): CpuRatingKeys | null {
   const match = name.match(AMD_EPYC_MODEL_PATTERN)
   if (!match)
     return null
@@ -85,7 +90,7 @@ function rateAmdEpyc(name: string): CpuBenchmarkRating | null {
   return rating('B')
 }
 
-function rateIntelScalable(name: string): CpuBenchmarkRating | null {
+function rateIntelScalable(name: string): CpuRatingKeys | null {
   const match = name.match(INTEL_SCALABLE_MODEL_PATTERN)
   if (!match)
     return null
@@ -102,7 +107,7 @@ function rateIntelScalable(name: string): CpuBenchmarkRating | null {
   return rating('B')
 }
 
-function rateIntelCore(name: string): CpuBenchmarkRating | null {
+function rateIntelCore(name: string): CpuRatingKeys | null {
   if (INTEL_CORE_ULTRA_200_PATTERN.test(name))
     return rating('S')
   if (INTEL_CORE_ULTRA_100_PATTERN.test(name))
@@ -125,7 +130,7 @@ function rateIntelCore(name: string): CpuBenchmarkRating | null {
   return rating('D')
 }
 
-function rateAmdRyzen(name: string): CpuBenchmarkRating | null {
+function rateAmdRyzen(name: string): CpuRatingKeys | null {
   const threadripper = name.match(AMD_THREADRIPPER_MODEL_PATTERN)
   if (threadripper) {
     const generation = Number((threadripper[1] ?? '')[0])
@@ -208,7 +213,7 @@ export function getPassMarkCpuLookupUrl(cpuName: string): string {
     : 'https://www.cpubenchmark.net/cpu-list/all'
 }
 
-export function getCpuBenchmarkRating(cpuName: string): CpuBenchmarkRating {
+function classifyCpu(cpuName: string): CpuRatingKeys {
   const name = normalizeCpuBenchmarkQuery(cpuName)
   if (!name || name === '-')
     return rating('?')
@@ -219,4 +224,9 @@ export function getCpuBenchmarkRating(cpuName: string): CpuBenchmarkRating {
     ?? rateAmdRyzen(name)
     ?? rating(CPU_TIER_RULES.find(rule => rule.pattern.test(name))?.tier ?? '?')
   return contextualizeRating(name, result)
+}
+
+export function getCpuBenchmarkRating(cpuName: string): CpuBenchmarkRating {
+  const { tier, label, description } = classifyCpu(cpuName)
+  return { tier, label: t(label), description: t(description) }
 }

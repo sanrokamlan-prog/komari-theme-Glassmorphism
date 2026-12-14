@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useNodePingDisplay } from '@/composables/useNodePingDisplay'
+import { t } from '@/i18n'
 
 const props = defineProps<{
   uuid: string
@@ -21,7 +22,7 @@ const {
   <button
     type="button"
     class="group flex w-full flex-col gap-[1px] pr-4 text-left"
-    aria-label="打开延迟和丢包监测"
+    :aria-label="t('打开延迟和丢包监测')"
     @click.stop="emit('click')"
   >
     <div class="group/panel relative items-center gap-1 opacity-80 hover:opacity-100">

@@ -1,13 +1,16 @@
 import type { MaybeRefOrGetter } from 'vue'
+import type { MessageKey } from '@/i18n'
 import dayjs from 'dayjs'
 import { computed, ref, toValue } from 'vue'
+import { t } from '@/i18n'
 
 export interface ChartPresetView {
-  label: string
+  label: MessageKey
   hours: number
 }
 
 export interface ChartViewOption {
+  value: string
   label: string
   hours?: number
 }
@@ -22,8 +25,8 @@ export interface UseChartTimeRangeOptions {
   presetViews: readonly ChartPresetView[]
   maxPreserveHours: MaybeRefOrGetter<number>
   includeRealtime?: boolean
-  realtimeLabel?: string
-  customLabel?: string
+  realtimeLabel?: MessageKey
+  customLabel?: MessageKey
   defaultCustomHours?: number
   minExtraHours?: number
 }
@@ -35,30 +38,28 @@ export function useChartTimeRange(options: UseChartTimeRangeOptions) {
   const minExtraHours = options.minExtraHours ?? 1
 
   const availableViews = computed<ChartViewOption[]>(() => {
-    const views: ChartViewOption[] = options.includeRealtime ? [{ label: realtimeLabel }] : []
+    // Keep tab values stable when the display language changes.
+    const views: ChartViewOption[] = options.includeRealtime ? [{ value: realtimeLabel, label: t(realtimeLabel) }] : []
     const maxHours = toValue(options.maxPreserveHours)
 
     for (const v of options.presetViews) {
       if (maxHours >= v.hours) {
-        views.push({ label: v.label, hours: v.hours })
+        views.push({ value: v.label, label: t(v.label), hours: v.hours })
       }
     }
 
     const maxPreset = options.presetViews.at(-1)
-    if (maxPreset && maxHours > maxPreset.hours) {
-      const label = maxHours % 24 === 0
-        ? `${Math.floor(maxHours / 24)} 天`
-        : `${maxHours} 小时`
-      views.push({ label, hours: maxHours })
-    }
-    else if (maxHours > minExtraHours && !options.presetViews.some(v => v.hours === maxHours)) {
-      const label = maxHours % 24 === 0
-        ? `${Math.floor(maxHours / 24)} 天`
-        : `${maxHours} 小时`
-      views.push({ label, hours: maxHours })
+    if ((maxPreset && maxHours > maxPreset.hours) || (maxHours > minExtraHours && !options.presetViews.some(v => v.hours === maxHours))) {
+      const days = maxHours % 24 === 0
+      const count = days ? maxHours / 24 : maxHours
+      views.push({
+        value: days ? `${count} 天` : `${count} 小时`,
+        label: days ? t('{count} 天', { count }) : t('{count} 小时', { count }),
+        hours: maxHours,
+      })
     }
 
-    views.push({ label: customLabel })
+    views.push({ value: customLabel, label: t(customLabel) })
     return views
   })
 
@@ -83,7 +84,7 @@ export function useChartTimeRange(options: UseChartTimeRangeOptions) {
     }
   })
 
-  const customRangeError = computed(() => {
+  const customRangeError = computed<MessageKey | ''>(() => {
     if (!isCustomRange.value || (!customStartInput.value && !customEndInput.value))
       return ''
     if (!customStartInput.value || !customEndInput.value)

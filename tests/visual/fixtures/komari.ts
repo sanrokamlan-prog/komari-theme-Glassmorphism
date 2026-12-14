@@ -33,6 +33,8 @@ export interface VisualFixtureOptions {
   themeSettingsOverrides?: Record<string, unknown>
   threeNetTaskIds?: string
   threeNetNodeBindings?: string
+  preserveStorage?: boolean
+  liveCpu?: number
   livePingOffset?: number
   livePingLoss?: number
   pingGaps?: boolean
@@ -285,8 +287,8 @@ async function handleRpc(route: Route, clientFixtures = clients, options: Visual
     case 'common:getNodes':
       result = clientFixtures
       break
-    case 'common:getNodesLatestStatus':
-      result = options.threeNetPing
+    case 'common:getNodesLatestStatus': {
+      const latest = options.threeNetPing
         ? Object.fromEntries(Object.entries(statuses).map(([id, status]) => [id, {
             ...status,
             ping: Object.fromEntries(pingTasks.map(task => [task.id, {
@@ -300,7 +302,10 @@ async function handleRpc(route: Route, clientFixtures = clients, options: Visual
             }])),
           }]))
         : statuses
+      const id = uuidFor(0)
+      result = options.liveCpu === undefined ? latest : { ...latest, [id]: { ...latest[id], cpu: options.liveCpu } }
       break
+    }
     case 'common:getNodeRecentStatus':
       result = { count: 48, records: buildRecords(uuid) }
       break
@@ -420,9 +425,11 @@ export async function installKomariFixture(page: Page, options: VisualFixtureOpt
     )).join('\n'),
   }
 
-  await page.addInitScript(({ fixedNow }) => {
-    localStorage.clear()
-    sessionStorage.clear()
+  await page.addInitScript(({ fixedNow, preserveStorage }) => {
+    if (!preserveStorage) {
+      localStorage.clear()
+      sessionStorage.clear()
+    }
     const NativeDate = Date
     class FixedDate extends NativeDate {
       constructor(...args: ConstructorParameters<typeof Date>) {
@@ -434,7 +441,7 @@ export async function installKomariFixture(page: Page, options: VisualFixtureOpt
       }
     }
     window.Date = FixedDate as DateConstructor
-  }, { fixedNow: FIXED_NOW })
+  }, { fixedNow: FIXED_NOW, preserveStorage: options.preserveStorage })
 
   await page.route('**/api/public', route => route.fulfill({
     contentType: 'application/json',

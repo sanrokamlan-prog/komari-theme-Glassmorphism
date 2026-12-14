@@ -11,6 +11,7 @@ import { DataTooltip } from '@/components/ui/data-tooltip'
 import { ProgressThin } from '@/components/ui/progress-thin'
 import { useNodeProviderMetadata } from '@/composables/useNodeProviderMetadata'
 import { UI_CONFIG } from '@/constants/ui'
+import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { formatBytesPerSecondWithConfig, formatBytesWithConfig, formatDateTime, formatUptimeWithFormat, getStatus } from '@/utils/helper'
 import { getRealtimeTotalSpeed, getTrafficUsed, getTrafficUsedPercentage, hasTrafficLimit } from '@/utils/nodeMetricsHelper'
@@ -60,20 +61,18 @@ function toggleFavorite(node: NodeData): void {
 // 未登录且开启「未登录隐藏价格」时，隐藏价格信息
 const showPrice = computed(() => appStore.privateFeaturesAllowed || !appStore.hidePriceWhenLoggedOut)
 
-const baseColumns: ColumnConfig[] = [
-  { key: 'status', label: '状态', width: '40px', sortable: false },
-  { key: 'os', label: '系统', width: '44px', sortable: false },
-  { key: 'name', label: '节点', width: 'minmax(180px, 0.9fr)', sortable: true },
-  { key: 'metadata', label: '信息', width: 'minmax(230px, 1.1fr)', sortable: false },
-  { key: 'uptime', label: '运行时间', width: '116px', sortable: true },
+const columns = computed<ColumnConfig[]>(() => [
+  { key: 'status', label: t('状态'), width: '40px', sortable: false },
+  { key: 'os', label: t('系统'), width: '44px', sortable: false },
+  { key: 'name', label: t('节点'), width: 'minmax(180px, 0.9fr)', sortable: true },
+  { key: 'metadata', label: t('信息'), width: 'minmax(230px, 1.1fr)', sortable: false },
+  { key: 'uptime', label: t('运行时间'), width: '116px', sortable: true },
   { key: 'cpu', label: 'CPU', width: '96px', sortable: true },
-  { key: 'mem', label: '内存', width: '96px', sortable: true },
-  { key: 'disk', label: '硬盘', width: '96px', sortable: true },
-  { key: 'traffic', label: '流量', width: '100px', sortable: true },
-  { key: 'rate', label: '速率', width: '92px', sortable: true },
-]
-
-const columns = computed(() => baseColumns.filter(col => col.key !== 'metadata' || appStore.nodeListMetadataEnabled))
+  { key: 'mem', label: t('内存'), width: '96px', sortable: true },
+  { key: 'disk', label: t('硬盘'), width: '96px', sortable: true },
+  { key: 'traffic', label: t('流量'), width: '100px', sortable: true },
+  { key: 'rate', label: t('速率'), width: '92px', sortable: true },
+].filter(col => col.key !== 'metadata' || appStore.nodeListMetadataEnabled))
 const providerMetadataEnabled = computed(() => {
   return appStore.nodeListMetadataEnabled
     && appStore.nodeListMetadataFields.some(field => field === 'provider' || field === 'city' || field === 'asn')
@@ -255,7 +254,7 @@ function getNodeMessageTooltip(node: NodeData): string {
   const message = getNodeMessage(node)
   if (!message)
     return ''
-  const updatedAt = node.status_updated_at ? `\n更新时间：${formatDateTime(node.status_updated_at)}` : ''
+  const updatedAt = node.status_updated_at ? `\n${t('更新时间：{time}', { time: formatDateTime(node.status_updated_at) })}` : ''
   return `${message}${updatedAt}`
 }
 
@@ -266,10 +265,10 @@ function getPriceTags(node: NodeData): Array<string> {
     const days = getDaysUntilExpired(node.expired_at)
     const status = getExpireStatus(node.expired_at)
     if (status === 'expired')
-      tags.push(lang === 'zh-CN' ? '已过期' : 'Expired')
+      tags.push(t('已过期'))
     else if (status === 'long_term')
-      tags.push(lang === 'zh-CN' ? '长期' : 'Long-term')
-    else tags.push(lang === 'zh-CN' ? `剩余 ${days} 天` : `${days} days left`)
+      tags.push(t('长期'))
+    else tags.push(days === 1 ? t('剩余 1 天') : t('剩余 {days} 天', { days }))
     const priceText = formatPriceWithCycle(node.price, node.billing_cycle, node.currency, lang)
     tags.push(priceText)
   }
@@ -387,7 +386,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
 </script>
 
 <template>
-  <div class="node-list-shell overflow-x-auto overflow-y-hidden min-w-0 rounded-xl">
+  <div class="node-list-shell overflow-x-auto overflow-y-hidden min-w-0 rounded-xl" role="region" tabindex="0" :aria-label="t('节点列表')">
     <div class="min-w-fit w-full flex flex-col">
       <!-- 表头 -->
       <div class="grid px-3 py-2.5 bg-slate-500/8 dark:bg-white/[0.04] border-b border-border/60 gap-2.5" :style="gridStyle">
@@ -413,7 +412,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
             :style="getRowTransitionStyle(index)"
             role="button"
             tabindex="0"
-            :aria-label="`查看节点 ${node.name} 详情`"
+            :aria-label="t('查看节点 {name} 详情', { name: node.name })"
             @click="handleClick(node)"
             @keydown="handleRowKeydown($event, node)"
           >
@@ -441,8 +440,8 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
                       type="button"
                       class="inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-slate-500/10 hover:text-amber-500"
                       :class="appStore.isFavoriteNode(node.uuid) && 'text-amber-500'"
-                      :aria-label="appStore.isFavoriteNode(node.uuid) ? `取消收藏 ${node.name}` : `收藏 ${node.name}`"
-                      :title="appStore.isFavoriteNode(node.uuid) ? '取消收藏' : '收藏节点'"
+                      :aria-label="t(appStore.isFavoriteNode(node.uuid) ? '取消收藏 {name}' : '收藏 {name}', { name: node.name })"
+                      :title="t(appStore.isFavoriteNode(node.uuid) ? '取消收藏' : '收藏节点')"
                       @click.stop="toggleFavorite(node)"
                       @keydown.stop
                     >
@@ -456,7 +455,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
                       class="inline-flex shrink-0 text-amber-500"
                       content-class="w-56 whitespace-pre-line leading-snug text-left"
                     >
-                      <Icon icon="tabler:alert-triangle-filled" width="13" height="13" aria-label="节点消息" />
+                      <Icon icon="tabler:alert-triangle-filled" width="13" height="13" :aria-label="t('节点消息')" />
                     </DataTooltip>
                   </div>
                   <div
@@ -519,7 +518,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
                   v-else-if="col.key === 'cpu'"
                   as="div"
                   :placement="index === 0 ? 'bottom' : 'top'"
-                  :content="`负载 ${(node.load ?? 0).toFixed(2)}, ${(node.load5 ?? 0).toFixed(2)}, ${(node.load15 ?? 0).toFixed(2)}`"
+                  :content="`${t('负载')} ${(node.load ?? 0).toFixed(2)}, ${(node.load5 ?? 0).toFixed(2)}, ${(node.load15 ?? 0).toFixed(2)}`"
                   class="min-w-0 w-full"
                   content-class="whitespace-nowrap tabular-nums"
                 >
@@ -615,7 +614,7 @@ function buildNodeMetadataItems(node: NodeData): NodeMetadataItem[] {
               <div class="grid gap-2 items-center justify-center" :style="gridStyle">
                 <div class="h-full space-y-1" :style="offlineOverlayContentStyle">
                   <div class="text-sm font-semibold truncate">
-                    <span class="text-destructive">离线</span> {{ node.name }}
+                    <span class="text-destructive">{{ t('离线') }}</span> {{ node.name }}
                   </div>
                   <div class="text-xs font-medium text-foreground/65">
                     {{ formatOfflineTime(node) }}

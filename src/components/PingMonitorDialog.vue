@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from 'vue'
 import { AppDialog } from '@/components/ui/app-dialog'
+import { t } from '@/i18n'
 
 defineProps<{
   open: boolean
@@ -18,8 +19,8 @@ const PingChart = defineAsyncComponent(() => import('@/components/PingChart.vue'
 <template>
   <AppDialog
     :open="open"
-    :title="`${nodeName} 延迟 / 丢包`"
-    description="探测任务延迟、丢包率与波动统计"
+    :title="t('{nodeName} 延迟 / 丢包', { nodeName })"
+    :description="t('探测任务延迟、丢包率与波动统计')"
     content-class="max-w-6xl"
     @update:open="emit('update:open', $event)"
   >

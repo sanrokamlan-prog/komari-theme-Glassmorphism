@@ -3,6 +3,7 @@ import type { PingMetricTaskStats } from '@/utils/rpc'
 import { useThrottleFn } from '@vueuse/core'
 import { computed, onScopeDispose, ref, shallowRef, toValue, watch } from 'vue'
 import { PING_RECORD_MAX_COUNT } from '@/constants/load'
+import { t } from '@/i18n'
 import { abortPingRecords, loadPingRecords } from '@/services/history.service'
 import { abortPingMetricStats, abortQueryMetrics, loadPingMetricStats, queryMetrics } from '@/services/metrics.service'
 import { subscribeVisibleRefresh } from '@/services/visibleRefresh.service'
@@ -369,7 +370,7 @@ async function loadSharedPingRecords(entry: SharedPingRecordsEntry, hours: numbe
       entry.lastFetchedAt = Date.now()
     }
     catch (err) {
-      entry.error.value = err instanceof Error ? err.message : '获取 Ping 历史失败'
+      entry.error.value = err instanceof Error ? err.message : t('获取 Ping 历史失败')
       throw err
     }
     finally {
@@ -692,7 +693,7 @@ export function useNodePingStats(
   },
 ) {
   const loading = ref(false)
-  const error = ref<string | null>(null)
+  const error = ref<(() => string) | null>(null)
 
   const resolved = computed(() => {
     const hours = Math.max(1, Math.floor(toValue(options?.hours) ?? 24))
@@ -785,7 +786,7 @@ export function useNodePingStats(
       }
       catch (err) {
         if (!cancelled && shouldShowLoading)
-          error.value = err instanceof Error ? err.message : '获取 Ping 历史失败'
+          error.value = () => err instanceof Error ? err.message : t('获取 Ping 历史失败')
       }
       finally {
         if (!cancelled)
@@ -844,7 +845,7 @@ export function useNodePingStats(
       }
     },
     loading,
-    error,
+    error: computed(() => error.value?.() ?? null),
     history: computed(() => stats.value.history),
     sparklineHistory: computed(() => stats.value.sparklineHistory),
     avgLatency: computed(() => stats.value.avgLatency),

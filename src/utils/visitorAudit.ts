@@ -1,4 +1,6 @@
+import type { MessageKey } from '@/i18n'
 import type { AuditLogEntry } from '@/utils/rpc'
+import { t } from '@/i18n'
 
 export interface ParsedVisitorAuditMessage {
   event: string
@@ -25,7 +27,7 @@ const IOS_REGEX = /iPhone|iPad|iPod/i
 const WINDOWS_REGEX = /Windows/i
 const MACOS_REGEX = /Macintosh|Mac OS X/i
 const LINUX_REGEX = /Linux/i
-const EVENT_META: Record<string, VisitorEventMeta> = {
+const EVENT_META: Record<string, { label: MessageKey, icon: string }> = {
   page_view: { label: '页面访问', icon: 'tabler:eye' },
   node_open: { label: '打开节点', icon: 'tabler:server' },
   search: { label: '节点搜索', icon: 'tabler:search' },
@@ -76,12 +78,13 @@ export function parseVisitorAuditMessage(log: AuditLogEntry): ParsedVisitorAudit
 }
 
 export function getVisitorEventMeta(event: string): VisitorEventMeta {
-  return EVENT_META[event] ?? { label: event || '访客事件', icon: 'tabler:activity' }
+  const meta = EVENT_META[event]
+  return meta ? { label: t(meta.label), icon: meta.icon } : { label: event || t('访客事件'), icon: 'tabler:activity' }
 }
 
-export function summarizeUserAgent(userAgent: string): string {
+export function summarizeUserAgent(userAgent: string, localize = true): string {
   if (!userAgent)
-    return '未知客户端'
+    return localize ? t('未知客户端') : '未知客户端'
 
   const edgeVersion = EDGE_VERSION_REGEX.exec(userAgent)?.[1]
   const firefoxVersion = FIREFOX_VERSION_REGEX.exec(userAgent)?.[1]
@@ -93,7 +96,7 @@ export function summarizeUserAgent(userAgent: string): string {
       ? `Firefox ${firefoxVersion}`
       : chromeVersion
         ? `Chrome ${chromeVersion}`
-        : safariVersion ? `Safari ${safariVersion}` : '其他浏览器'
+        : safariVersion ? `Safari ${safariVersion}` : localize ? t('其他浏览器') : '其他浏览器'
   const system = ANDROID_REGEX.test(userAgent)
     ? 'Android'
     : IOS_REGEX.test(userAgent)
@@ -102,7 +105,7 @@ export function summarizeUserAgent(userAgent: string): string {
         ? 'Windows'
         : MACOS_REGEX.test(userAgent)
           ? 'macOS'
-          : LINUX_REGEX.test(userAgent) ? 'Linux' : '未知系统'
+          : LINUX_REGEX.test(userAgent) ? 'Linux' : localize ? t('未知系统') : '未知系统'
   return `${browser} · ${system}`
 }
 

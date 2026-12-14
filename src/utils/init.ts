@@ -5,6 +5,7 @@
 
 import type { Client, KomariRpc, NodeStatus } from '@/utils/rpc'
 import { REALTIME_CONFIG } from '@/constants/realtime'
+import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useNodesStore } from '@/stores/nodes'
 import { getSharedApi } from '@/utils/api'
@@ -362,7 +363,7 @@ class InitManager {
 
     // 首次失败时显示提示
     if (attempts === 0) {
-      window.$message?.error('WebSocket 建立失败，正在尝试重连。')
+      window.$message?.error(t('WebSocket 建立失败，正在尝试重连。'))
     }
 
     const nextAttempts = attempts + 1
@@ -402,7 +403,7 @@ class InitManager {
     client.close()
 
     // 显示提示
-    window.$message?.warning('WebSocket 无法连接，尝试回落 POST 模式。')
+    window.$message?.warning(t('WebSocket 无法连接，尝试回落 POST 模式。'))
   }
 
   private isDocumentHidden(): boolean {

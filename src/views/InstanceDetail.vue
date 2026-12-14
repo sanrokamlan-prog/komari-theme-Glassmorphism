@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { MessageKey } from '@/i18n'
 import type { DetailMetricCardKey } from '@/stores/app'
 import type { CurrencyCode } from '@/utils/financeHelper'
 import { Icon } from '@iconify/vue'
@@ -14,6 +15,7 @@ import { Select } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useNodeProviderMetadata } from '@/composables/useNodeProviderMetadata'
 import { LOAD_RECORD_MAX_COUNT } from '@/constants/load'
+import { t } from '@/i18n'
 import { loadNodeLoadRecords } from '@/services/history.service'
 import { useAppStore } from '@/stores/app'
 import { useNodesStore } from '@/stores/nodes'
@@ -24,7 +26,7 @@ import { formatBytesPerSecondWithConfig, formatBytesWithConfig, formatUptimeWith
 import { getOSImage, getOSName } from '@/utils/osImageHelper'
 import { getRegionCode, getRegionDisplayName } from '@/utils/regionHelper'
 
-import { formatPrice, formatPriceWithCycle, getExpireStatus, getExpireText, isFreePrice, parseTags } from '@/utils/tagHelper'
+import { formatPrice, formatPriceWithCycle, getBillingCycleText, getExpireStatus, getExpireText, isFreePrice, parseTags } from '@/utils/tagHelper'
 
 const LoadChart = defineAsyncComponent(() => import('@/components/LoadChart.vue'))
 const PingChart = defineAsyncComponent(() => import('@/components/PingChart.vue'))
@@ -209,14 +211,14 @@ const formatUptime = (seconds: number) => formatUptimeWithFormat(seconds, 'minut
 const getRegionAltText = (region: string) => getRegionDisplayName(region) || getRegionCode(region)
 
 interface InfoItem {
-  label: string
+  label: MessageKey
   value: string | undefined
   icon?: string
 }
 
 interface MetricCard {
   key: DetailMetricCardKey
-  label: string
+  label: MessageKey
   value: string
   unit?: string
   icon: string
@@ -274,8 +276,8 @@ const monthlyAverageCostText = computed(() => {
     return formatPrice(data.value.price, data.value.currency, appStore.lang)
   const monthlyAverageCost = calculateMonthlyAverageCost(data.value.price, data.value.billing_cycle)
   if (monthlyAverageCost === null)
-    return appStore.lang === 'zh-CN' ? '不适用' : 'N/A'
-  return `${formatNodeAmount(monthlyAverageCost, data.value.currency)} / 月`
+    return t('不适用')
+  return `${formatNodeAmount(monthlyAverageCost, data.value.currency)} / ${getBillingCycleText(MONTH_DAYS, appStore.lang)}`
 })
 
 const remainingTimeText = computed(() => {
@@ -288,7 +290,7 @@ const remainingValueText = computed(() => {
   if (!data.value)
     return '-'
   if (isFreePrice(data.value.price))
-    return appStore.lang === 'zh-CN' ? '无' : 'N/A'
+    return t('无')
   const remainingValueCNY = financeHelper.calculateRemainingValueCNY(data.value, exchangeRates.value)
   const targetRate = exchangeRates.value[financeCurrency.value] || 1
   const formattedValue = financeHelper.formatFinanceAmount(remainingValueCNY * targetRate, financeCurrency.value)
@@ -381,9 +383,9 @@ function getDetailMetricCard(key: DetailMetricCardKey): MetricCard {
       return { key, label: '系统温度', value: temperature > 0 ? temperature.toFixed(1) : '-', unit: temperature > 0 ? '°C' : undefined, icon: 'tabler:temperature' }
     }
     case 'processes':
-      return { key, label: '进程数', value: Math.round(node?.process ?? 0).toLocaleString('zh-CN'), icon: 'tabler:list-numbers' }
+      return { key, label: '进程数', value: Math.round(node?.process ?? 0).toLocaleString(appStore.lang), icon: 'tabler:list-numbers' }
     case 'connections':
-      return { key, label: '连接数', value: Math.round((node?.connections ?? 0) + (node?.connections_udp ?? 0)).toLocaleString('zh-CN'), icon: 'tabler:plug-connected', tooltip: `TCP ${node?.connections ?? 0} / UDP ${node?.connections_udp ?? 0}` }
+      return { key, label: '连接数', value: Math.round((node?.connections ?? 0) + (node?.connections_udp ?? 0)).toLocaleString(appStore.lang), icon: 'tabler:plug-connected', tooltip: `TCP ${node?.connections ?? 0} / UDP ${node?.connections_udp ?? 0}` }
     case 'uptime':
       return { key, label: '运行时间', value: formatUptime(node?.uptime ?? 0), icon: 'tabler:clock-up' }
     case 'uploadSpeed': {
@@ -405,7 +407,7 @@ function getDetailMetricCard(key: DetailMetricCardKey): MetricCard {
         value: nodeHasTrafficLimit ? nodeTrafficPercentage.toFixed(1) : '∞',
         unit: nodeHasTrafficLimit ? '%' : undefined,
         icon: 'tabler:gauge',
-        tooltip: nodeHasTrafficLimit ? `${formatBytes(nodeTrafficUsed)} / ${formatBytes(nodeTrafficLimit)}` : '无限流量',
+        tooltip: nodeHasTrafficLimit ? `${formatBytes(nodeTrafficUsed)} / ${formatBytes(nodeTrafficLimit)}` : t('无限流量'),
       }
     default:
       return { key: 'cpuUsage', label: 'CPU 使用率', value: (node?.cpu ?? 0).toFixed(1), unit: '%', icon: 'tabler:cpu' }
@@ -427,7 +429,7 @@ const hardwareSmallItems = computed<InfoItem[]>(() => {
 
   const physicalCores = node?.cpu_physical_cores
   if (typeof physicalCores === 'number' && physicalCores > 0)
-    items.push({ label: '物理核心', value: `${physicalCores} 核`, icon: 'tabler:cpu' })
+    items.push({ label: '物理核心', value: physicalCores === 1 ? t('1 核') : t('{count} 核', { count: physicalCores }), icon: 'tabler:cpu' })
 
   items.push({ label: '虚拟化', value: node?.virtualization ?? '-', icon: 'icon-park-outline:server' })
 
@@ -477,7 +479,7 @@ const trafficUsedPercentage = computed(() => {
 
 const trafficUsageText = computed(() => {
   if (!hasTrafficLimit.value)
-    return '无限流量'
+    return t('无限流量')
   return `${formatBytes(trafficUsed.value)} / ${formatBytes(data.value?.traffic_limit ?? 0)}`
 })
 
@@ -502,10 +504,10 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
   <div class="instance-detail space-y-4">
     <div v-if="!data" class="p-4">
       <CardX>
-        <Empty description="节点不存在或已被删除">
+        <Empty :description="t('节点不存在或已被删除')">
           <template #extra>
             <Button @click="router.push('/')">
-              返回首页
+              {{ t('返回首页') }}
             </Button>
           </template>
         </Empty>
@@ -515,7 +517,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
     <template v-else>
       <!-- 顶部导航 -->
       <div class="px-4 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2 items-center sm:flex sm:flex-wrap sm:gap-4">
-        <Button variant="ghost" size="icon-sm" class="shrink-0 bg-background/50 hover:bg-background" aria-label="返回首页" @click="router.push('/')">
+        <Button variant="ghost" size="icon-sm" class="shrink-0 bg-background/50 hover:bg-background" :aria-label="t('返回首页')" @click="router.push('/')">
           <Icon icon="tabler:arrow-left" :width="16" :height="16" />
         </Button>
         <div class="min-w-0 text-lg font-bold flex gap-2 items-center">
@@ -523,7 +525,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
           <span class="truncate">{{ data.name }}</span>
         </div>
         <Badge :variant="data.online ? 'default' : 'destructive'" class="text-xs !rounded">
-          {{ data.online ? '在线' : '离线' }}
+          {{ data.online ? t('在线') : t('离线') }}
         </Badge>
         <!-- 节点自定义标签 -->
         <div v-if="appStore.nodeTagsVisible && customTags.length" class="col-span-3 flex flex-wrap gap-1 sm:order-none">
@@ -539,8 +541,8 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
             variant="ghost" size="icon-sm"
             class="size-7 rounded-sm shadow-none"
             :class="isFavoriteNode && 'text-amber-500'"
-            :aria-label="isFavoriteNode ? '取消收藏当前节点' : '收藏当前节点'"
-            :title="isFavoriteNode ? '取消收藏' : '收藏节点'"
+            :aria-label="isFavoriteNode ? t('取消收藏当前节点') : t('收藏当前节点')"
+            :title="isFavoriteNode ? t('取消收藏') : t('收藏节点')"
             @click="toggleCurrentFavorite"
           >
             <Icon :icon="isFavoriteNode ? 'tabler:star-filled' : 'tabler:star'" :width="14" :height="14" />
@@ -548,7 +550,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
           <Button
             variant="ghost" size="icon-sm" class="size-7 rounded-sm shadow-none"
             :disabled="detailNodes.length < 2"
-            aria-label="上一个节点" title="上一个节点"
+            :aria-label="t('上一个节点')" :title="t('上一个节点')"
             @click="navigateDetailNode(-1)"
           >
             <Icon icon="tabler:chevron-left" :width="14" :height="14" />
@@ -556,7 +558,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
           <Select
             :model-value="data.uuid"
             :options="detailNodeOptions"
-            aria-label="切换节点"
+            :aria-label="t('切换节点')"
             class="h-7 max-w-34 rounded-sm border-0 bg-transparent px-1 text-xs shadow-none sm:max-w-48"
             content-class="max-w-72"
             @update:model-value="selectDetailNode"
@@ -564,7 +566,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
           <Button
             variant="ghost" size="icon-sm" class="size-7 rounded-sm shadow-none"
             :disabled="detailNodes.length < 2"
-            aria-label="下一个节点" title="下一个节点"
+            :aria-label="t('下一个节点')" :title="t('下一个节点')"
             @click="navigateDetailNode(1)"
           >
             <Icon icon="tabler:chevron-right" :width="14" :height="14" />
@@ -591,15 +593,15 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
           <TabsList class="w-max h-8 bg-background/50 backdrop-blur-xl rounded-md">
             <TabsTrigger value="overview" class="h-6.5 flex-none shrink-0 gap-1 text-xs border-none data-[state=active]:text-selection shadow-none rounded-sm">
               <Icon icon="tabler:layout-dashboard" :width="12" :height="12" />
-              概览
+              {{ t('概览') }}
             </TabsTrigger>
             <TabsTrigger value="load" class="h-6.5 flex-none shrink-0 gap-1 text-xs border-none data-[state=active]:text-selection shadow-none rounded-sm">
               <Icon icon="tabler:activity" :width="12" :height="12" />
-              负载
+              {{ t('负载') }}
             </TabsTrigger>
             <TabsTrigger value="ping" class="h-6.5 flex-none shrink-0 gap-1 text-xs border-none data-[state=active]:text-selection shadow-none rounded-sm">
               <Icon icon="tabler:timeline" :width="12" :height="12" />
-              延迟
+              {{ t('延迟') }}
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -620,7 +622,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
             content-class="max-w-[min(18rem,calc(100vw-2rem))] whitespace-pre-wrap break-words text-left"
           >
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-medium tracking-wider text-muted-foreground">{{ item.label }}</span>
+              <span class="text-xs font-medium tracking-wider text-muted-foreground">{{ t(item.label) }}</span>
               <Icon :icon="item.icon" :width="20" :height="20" class="text-slate-500/25 transition-colors group-hover:text-slate-500" />
             </div>
             <div class="min-w-0 space-y-1">
@@ -636,7 +638,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
       <!-- 硬件信息 -->
       <div v-if="!appStore.nodeDetailSectionTabsEnabled || activeDetailSection === 'overview'" class="px-4 gap-4 grid grid-cols-1 lg:grid-cols-2">
         <CardX
-          title="硬件信息" size="small" content-class="flex-1"
+          :title="t('硬件信息')" size="small" content-class="flex-1"
           class="group h-full bg-background/50 border-none hover:bg-background transition-all rounded-md"
         >
           <div class="flex flex-col gap-3 h-full">
@@ -652,10 +654,10 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
                   target="_blank"
                   rel="noopener noreferrer"
                   class="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-slate-500/8 px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-slate-500/12 hover:text-foreground"
-                  title="在 PassMark 查看该 CPU 的公开 CPU Mark 跑分与排行"
+                  :title="t('在 PassMark 查看该 CPU 的公开 CPU Mark 跑分与排行')"
                 >
                   <Icon icon="tabler:chart-bar" :width="13" :height="13" />
-                  <span class="hidden sm:inline">CPU Mark 排行</span>
+                  <span class="hidden sm:inline">{{ t('CPU Mark 排行') }}</span>
                   <span class="sm:hidden">CPU Mark</span>
                   <Icon icon="tabler:external-link" :width="11" :height="11" />
                 </a>
@@ -664,7 +666,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
               <DataTooltip
                 as="div"
                 placement="top"
-                :content="`参考公开天梯与型号代际的本地近似分级，不代表当前 ${data.cpu_cores} vCPU 的实测性能。${cpuBenchmarkRating.description}`"
+                :content="t('参考公开天梯与型号代际的本地近似分级，不代表当前 {cores} vCPU 的实测性能。{description}', { cores: data.cpu_cores, description: cpuBenchmarkRating.description })"
                 class="mt-1 flex w-full items-center gap-2"
                 content-class="w-72 whitespace-normal break-words text-left"
               >
@@ -688,7 +690,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
               >
                 <div class="flex gap-1 items-center text-muted-foreground">
                   <Icon v-if="item.icon" :icon="item.icon" :width="14" :height="14" />
-                  <span class="text-xs sm:text-sm">{{ item.label }}</span>
+                  <span class="min-w-0 break-words text-xs sm:text-sm">{{ t(item.label) }}</span>
                 </div>
                 <span class="text-xs sm:text-sm break-words">{{ item.value }}</span>
               </div>
@@ -697,7 +699,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
         </CardX>
 
         <CardX
-          title="系统信息" size="small" content-class="flex-1"
+          :title="t('系统信息')" size="small" content-class="flex-1"
           class="group h-full bg-background/50 border-none hover:bg-background transition-all rounded-md"
         >
           <div class="gap-3 grid grid-cols-1 sm:grid-cols-2 h-full sm:auto-rows-fr">
@@ -707,7 +709,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
             >
               <div class="flex gap-1 items-center text-muted-foreground">
                 <Icon v-if="item.icon" :icon="item.icon" :width="14" :height="14" />
-                <span class="text-xs sm:text-sm">{{ item.label }}</span>
+                <span class="text-xs sm:text-sm">{{ t(item.label) }}</span>
               </div>
               <div class="flex min-w-0 gap-2 items-center">
                 <img v-if="item.label === '操作系统'" :src="getOSImage(data.os)" :alt="getOSName(data.os)" class="size-5 shrink-0">
@@ -718,7 +720,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
         </CardX>
 
         <CardX
-          title="存储信息" size="small"
+          :title="t('存储信息')" size="small"
           class="group h-full bg-background/50 border-none hover:bg-background transition-all rounded-md"
         >
           <div class="gap-3 grid grid-cols-3">
@@ -728,7 +730,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
             >
               <div class="flex gap-1 items-center text-muted-foreground">
                 <Icon v-if="item.icon" :icon="item.icon" :width="14" :height="14" />
-                <span class="text-xs sm:text-sm">{{ item.label }}</span>
+                <span class="text-xs sm:text-sm">{{ t(item.label) }}</span>
               </div>
               <span class="text-xs sm:text-sm break-words">{{ item.value }}</span>
             </div>
@@ -736,7 +738,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
         </CardX>
 
         <CardX
-          title="网络信息" size="small"
+          :title="t('网络信息')" size="small"
           class="group h-full bg-background/50 border-none hover:bg-background transition-all rounded-md"
           content-class="pt-0"
         >
@@ -749,9 +751,9 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
                 :style="trafficProgressStyle"
               />
               <div class="relative flex flex-col gap-1.5">
-                <div class="flex gap-1 items-center text-muted-foreground">
+                <div class="flex flex-wrap gap-1 items-center text-muted-foreground">
                   <Icon icon="icon-park-outline:transfer-data" :width="14" :height="14" />
-                  <span class="text-xs sm:text-sm">总流量</span>
+                  <span class="text-xs sm:text-sm">{{ t('总流量') }}</span>
                   <Badge
                     v-for="proto in ipSupport" :key="proto" variant="outline"
                     class="!text-[10px] rounded text-emerald-600 border-emerald-600/25 px-1 py-0 leading-none"
@@ -764,8 +766,8 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
                   </span>
                 </div>
                 <span class="text-xs sm:text-sm break-all">{{ trafficUsageText }}</span>
-                <span v-if="hasPeak" class="text-[10px] text-muted-foreground/80 flex items-center gap-2 leading-none">
-                  <span>近一天峰值</span>
+                <span v-if="hasPeak" class="text-[10px] text-muted-foreground/80 flex flex-wrap items-center gap-2 leading-none">
+                  <span>{{ t('近一天峰值') }}</span>
                   <span class="text-green-600 flex items-center gap-0.5">
                     <Icon icon="tabler:chevron-up" width="10" height="10" />{{ formatBytesPerSecond(peakNetOut) }}
                   </span>
@@ -778,7 +780,7 @@ const metricCards = computed<MetricCard[]>(() => appStore.detailMetricCardOrder.
             <div class="min-w-0 flex flex-col gap-1 rounded-sm bg-slate-500/5 p-2">
               <div class="flex gap-1 items-center text-muted-foreground">
                 <Icon icon="icon-park-outline:dashboard-one" :width="14" :height="14" />
-                <span class="text-xs sm:text-sm">网络速率</span>
+                <span class="text-xs sm:text-sm">{{ t('网络速率') }}</span>
               </div>
               <span class="text-xs sm:text-sm break-all flex flex-row flex-wrap items-center gap-1">
                 <Icon icon="tabler:chevron-up" width="12" height="12" />

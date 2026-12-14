@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { formatBytes } from '@/utils/helper'
 
 export interface TrafficProgressProps {
@@ -64,7 +65,14 @@ const progressHeight = computed(() => {
 </script>
 
 <template>
-  <div class="traffic-progress">
+  <div
+    class="traffic-progress"
+    :role="showProgress ? 'meter' : undefined"
+    :aria-label="showProgress ? t('流量用量') : undefined"
+    :aria-valuenow="showProgress ? totalPercentage : undefined"
+    :aria-valuemin="showProgress ? 0 : undefined"
+    :aria-valuemax="showProgress ? 100 : undefined"
+  >
     <div v-if="isDualColorMode" class="traffic-progress__rail bg-muted" :style="{ height: progressHeight }">
       <div class="traffic-progress__fill bg-green-600" :style="{ width: `${uploadPercentage}%` }" />
       <div

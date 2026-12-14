@@ -7,6 +7,7 @@ import { CardX } from '@/components/ui/card-x'
 import { Input } from '@/components/ui/input'
 import { useNodeProviderMetadata } from '@/composables/useNodeProviderMetadata'
 import { useVisitorAudit } from '@/composables/useVisitorAudit'
+import { t } from '@/i18n'
 import { buildSnapshotCsvAsync, buildSnapshotJsonAsync, downloadText } from '@/services/snapshot.service'
 import { useAppStore } from '@/stores/app'
 import * as financeHelper from '@/utils/financeHelper'
@@ -331,7 +332,7 @@ function buildJsonNode(row: SnapshotRow) {
 async function verifySnapshotExportPermission(): Promise<boolean> {
   const granted = await appStore.requireLoginPermission('snapshotExport', { force: true })
   if (!granted) {
-    window.$message?.warning('登录状态已过期，请重新登录后导出快照。')
+    window.$message?.warning(t('登录状态已过期，请重新登录后导出快照。'))
     return false
   }
 
@@ -339,7 +340,7 @@ async function verifySnapshotExportPermission(): Promise<boolean> {
     return true
 
   if (exportPasswordInput.value !== appStore.exportSecondaryPassword) {
-    window.$message?.warning('导出二级密码错误。')
+    window.$message?.warning(t('导出二级密码错误。'))
     return false
   }
 
@@ -428,13 +429,13 @@ async function exportCsv(): Promise<void> {
     <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          导出节点
+          {{ t('导出节点') }}
         </div>
         <div class="mt-1 text-2xl font-bold">
           {{ props.nodes.length }}
         </div>
         <div class="mt-1 text-[11px] text-muted-foreground">
-          在线 {{ onlineCount }} / 离线 {{ props.nodes.length - onlineCount }}
+          {{ t('在线 {online} / 离线 {offline}', { online: onlineCount, offline: props.nodes.length - onlineCount }) }}
         </div>
       </CardX>
       <CardX size="small" class="border-none bg-background/50">
@@ -445,29 +446,29 @@ async function exportCsv(): Promise<void> {
           {{ totalCpuCores }}
         </div>
         <div class="mt-1 text-[11px] text-muted-foreground">
-          核心合计
+          {{ t('核心合计') }}
         </div>
       </CardX>
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          内存 / 硬盘
+          {{ t('内存 / 硬盘') }}
         </div>
         <div class="mt-1 text-lg font-bold">
           {{ formatBytes(totalMemoryBytes) }} / {{ formatBytes(totalDiskBytes) }}
         </div>
         <div class="mt-1 text-[11px] text-muted-foreground">
-          规格合计
+          {{ t('规格合计') }}
         </div>
       </CardX>
       <CardX size="small" class="border-none bg-background/50">
         <div class="text-xs text-muted-foreground">
-          月成本
+          {{ t('月成本') }}
         </div>
         <div class="mt-1 text-2xl font-bold">
           {{ financeHelper.formatFinanceAmount(totalMonthlyCostCNY, 'CNY').symbol }}{{ financeHelper.formatFinanceAmount(totalMonthlyCostCNY, 'CNY').value }}
         </div>
         <div class="mt-1 text-[11px] text-muted-foreground">
-          CNY 估算
+          {{ t('CNY 估算') }}
         </div>
       </CardX>
     </div>
@@ -476,33 +477,33 @@ async function exportCsv(): Promise<void> {
       <template #header>
         <div>
           <div class="font-semibold">
-            当前数据快照导出
+            {{ t('当前数据快照导出') }}
           </div>
           <div class="text-xs text-muted-foreground">
-            导出当前已加载的可见节点规格、状态、成本、厂商和 ASN 信息。
+            {{ t('导出当前已加载的可见节点规格、状态、成本、厂商和 ASN 信息。') }}
           </div>
         </div>
       </template>
       <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div class="space-y-2 text-sm text-muted-foreground">
-          <div>JSON 按节点分组并保留人类可读单位；CSV 使用中文表头、性价比指标和 UTF-8 BOM，直接用 Excel 打开不应乱码。</div>
+          <div>{{ t('JSON 按节点分组并保留人类可读单位；CSV 使用中文表头、性价比指标和 UTF-8 BOM，直接用 Excel 打开不应乱码。') }}</div>
           <Input
             v-if="appStore.exportSecondaryPassword"
             v-model="exportPasswordInput"
             type="password"
             autocomplete="off"
-            placeholder="导出二级密码"
+            :placeholder="t('导出二级密码')"
             class="max-w-xs border-none bg-background/60"
           />
         </div>
         <div class="flex gap-2">
           <Button variant="outline" class="bg-background/60" :disabled="Boolean(exporting)" @click="exportJson">
             <Icon :icon="exporting === 'json' ? 'tabler:loader-2' : 'tabler:braces'" width="14" height="14" :class="exporting === 'json' && 'animate-spin'" />
-            {{ exporting === 'json' ? '导出中' : '导出 JSON' }}
+            {{ exporting === 'json' ? t('导出中') : t('导出 JSON') }}
           </Button>
           <Button variant="outline" class="bg-background/60" :disabled="Boolean(exporting)" @click="exportCsv">
             <Icon :icon="exporting === 'csv' ? 'tabler:loader-2' : 'tabler:file-spreadsheet'" width="14" height="14" :class="exporting === 'csv' && 'animate-spin'" />
-            {{ exporting === 'csv' ? '导出中' : '导出 CSV' }}
+            {{ exporting === 'csv' ? t('导出中') : t('导出 CSV') }}
           </Button>
         </div>
       </div>
@@ -511,29 +512,29 @@ async function exportCsv(): Promise<void> {
     <CardX class="border-none bg-background/50" content-class="overflow-x-auto">
       <template #header>
         <div class="font-semibold">
-          导出预览
+          {{ t('导出预览') }}
         </div>
       </template>
       <table class="min-w-[900px] w-full text-left text-sm">
         <thead class="text-xs text-muted-foreground">
           <tr class="border-b border-border/60">
             <th class="px-2 py-2 font-medium">
-              节点
+              {{ t('节点') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              状态
+              {{ t('状态') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              厂商 / ASN
+              {{ t('厂商 / ASN') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              规格
+              {{ t('规格') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              资源
+              {{ t('资源') }}
             </th>
             <th class="px-2 py-2 font-medium">
-              月成本
+              {{ t('月成本') }}
             </th>
           </tr>
         </thead>
@@ -543,16 +544,16 @@ async function exportCsv(): Promise<void> {
               {{ row.name }}
             </td>
             <td class="px-2 py-3" :class="row.online ? 'text-success' : 'text-destructive'">
-              {{ formatStatus(row.online) }}
+              {{ row.online ? t('在线') : t('离线') }}
             </td>
             <td class="px-2 py-3 text-xs text-muted-foreground">
               {{ row.provider || '-' }}<br>{{ row.asn || row.org || '-' }}
             </td>
             <td class="px-2 py-3 text-xs text-muted-foreground">
-              {{ row.cpuCores }} 核 · {{ formatBytes(row.memoryTotalBytes) }} · {{ formatBytes(row.diskTotalBytes) }}
+              {{ row.cpuCores }} {{ t('核') }} · {{ formatBytes(row.memoryTotalBytes) }} · {{ formatBytes(row.diskTotalBytes) }}
             </td>
             <td class="px-2 py-3 text-xs text-muted-foreground">
-              CPU {{ formatPercent(row.cpuUsage) }} · 流量 {{ row.trafficLimitBytes > 0 ? formatPercent(row.trafficUsedPercent) : '无限制' }}
+              CPU {{ formatPercent(row.cpuUsage) }} · {{ t('流量') }} {{ row.trafficLimitBytes > 0 ? formatPercent(row.trafficUsedPercent) : t('无限制') }}
             </td>
             <td class="px-2 py-3 tabular-nums">
               {{ formatMonthlyCost(row) }}
@@ -561,7 +562,7 @@ async function exportCsv(): Promise<void> {
         </tbody>
       </table>
       <div v-if="rows.length > 20" class="pt-3 text-xs text-muted-foreground">
-        仅预览前 20 条，导出文件包含全部 {{ rows.length }} 条。
+        {{ t('仅预览前 20 条，导出文件包含全部 {count} 条。', { count: rows.length }) }}
       </div>
     </CardX>
   </div>

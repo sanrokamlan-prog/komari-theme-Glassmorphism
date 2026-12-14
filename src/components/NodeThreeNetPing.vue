@@ -7,6 +7,7 @@ import Sparkline from '@/components/ui/sparkline/Sparkline.vue'
 import { getLatencyToneClass, getLossToneClass } from '@/composables/useNodePingDisplay'
 import { sparklineMarkerPercent, useSparklinePeriodInspect } from '@/composables/useSparklinePeriodInspect'
 import { useThreeNetPing } from '@/composables/useThreeNetPing'
+import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { formatDateTime } from '@/utils/helper'
 
@@ -29,15 +30,15 @@ const rows = computed(() => {
     ? items.value
     : [{
         id: 'summary',
-        name: '延迟',
-        label: '延迟',
+        name: t('延迟'),
+        label: t('延迟'),
         stats: {
           history: props.stats.history.value,
           sparklineHistory: summaryCurve,
         },
         sparklineHistory: summaryCurve,
         values: summaryCurve.map(point => point.latency),
-        latency: props.stats.hasData.value ? `${Math.round(props.stats.avgLatency.value)} ms` : props.stats.loading.value ? '加载中' : '—',
+        latency: props.stats.hasData.value ? `${Math.round(props.stats.avgLatency.value)} ms` : props.stats.loading.value ? t('加载中') : '—',
         loss: props.stats.hasData.value ? `${props.stats.avgLoss.value.toFixed(1)}%` : '—',
         latencyValue: props.stats.hasData.value ? props.stats.avgLatency.value : null,
         lossValue: props.stats.hasData.value ? props.stats.avgLoss.value : null,
@@ -83,14 +84,14 @@ function inspectKeyboard(event: KeyboardEvent, id: number | string, count: numbe
       <!-- Shared columns and 20px rows ported from towersip's NodeCard. -->
       <div v-for="item in rows" :key="item.id" :data-three-net-task="item.id === 'summary' ? undefined : item.id" class="ping-sparkline-row min-h-5 min-w-0 items-center rounded-md px-0.5 leading-none hover:bg-slate-500/5" :class="app.nodeCardSize === 'mini' ? 'text-[10px]' : 'text-[11px]'">
         <span class="size-1.5 rounded-full" :class="item.dotClass" />
-        <button type="button" class="min-w-0 truncate text-left text-muted-foreground" :title="`${item.name}，打开完整图表`" :aria-label="`${item.name} ${item.latency}`" @click="clear(); emit('open')">
+        <button type="button" class="min-w-0 truncate text-left text-muted-foreground" :title="t('{name}，打开完整图表', { name: item.name })" :aria-label="`${item.name} ${item.latency}`" @click="clear(); emit('open')">
           {{ item.label }}
         </button>
-        <button type="button" class="text-right font-medium tabular-nums" :class="item.latencyToneClass" title="最近一小时窗口平均延迟" @click="clear(); emit('open')">
+        <button type="button" class="text-right font-medium tabular-nums" :class="item.latencyToneClass" :title="t('最近一小时窗口平均延迟')" @click="clear(); emit('open')">
           {{ item.latency }}
         </button>
         <button
-          type="button" class="ping-sparkline-hit relative h-4 min-w-0 overflow-visible outline-offset-2" :class="item.latencyToneClass" :aria-label="`${item.name} 历史延迟，左右方向键选择历史点`"
+          type="button" class="ping-sparkline-hit relative h-4 min-w-0 overflow-visible outline-offset-2" :class="item.latencyToneClass" :aria-label="t('{name} 历史延迟，左右方向键选择历史点', { name: item.name })"
           @pointerdown="onPointerDown($event, String(item.id), item.values.length)"
           @pointermove="onPointerMove($event, String(item.id), item.values.length)"
           @pointerup="onPointerUp($event, String(item.id), item.values.length)"
@@ -105,27 +106,27 @@ function inspectKeyboard(event: KeyboardEvent, id: number | string, count: numbe
             <span v-if="inspected" data-three-net-history role="status" class="ping-history-tooltip pointer-events-none absolute bottom-full left-1/2 z-30 mb-1 w-max max-w-52 -translate-x-1/2 rounded bg-foreground p-1.5 text-center text-[10px] leading-snug text-background shadow-lg">
               <span class="block">{{ inspected.item.name }} · {{ formatDateTime(inspected.point.time, 'HH:mm:ss') }}</span>
               <span class="block">
-                延迟 {{ inspected.point.latency === null ? '无有效样本' : `${Math.round(inspected.point.latency)} ms` }}
+                {{ t('延迟') }} {{ inspected.point.latency === null ? t('无有效样本') : `${Math.round(inspected.point.latency)} ms` }}
                 <template v-if="inspected.point.maxLatency != null && inspected.point.latency != null && Math.round(inspected.point.maxLatency) > Math.round(inspected.point.latency)">
-                  （峰值 {{ Math.round(inspected.point.maxLatency) }} ms）
+                  {{ t('（峰值 {value} ms）', { value: Math.round(inspected.point.maxLatency) }) }}
                 </template>
               </span>
-              <span>丢包 {{ inspected.point.loss === null ? '无样本' : `${inspected.point.loss.toFixed(1)}%` }}</span>
+              <span>{{ t('丢包') }} {{ inspected.point.loss === null ? t('无样本') : `${inspected.point.loss.toFixed(1)}%` }}</span>
             </span>
           </template>
         </button>
-        <button type="button" class="ping-loss-cell grid min-w-[3.75rem] grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-0.5 whitespace-nowrap font-medium tabular-nums" :title="`${item.name} 最近一小时窗口丢包率`" @click="clear(); emit('open')">
-          <span class="text-muted-foreground">丢包</span>
+        <button type="button" class="ping-loss-cell grid min-w-[3.75rem] grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-0.5 whitespace-nowrap font-medium tabular-nums" :title="t('{name} 最近一小时窗口丢包率', { name: item.name })" @click="clear(); emit('open')">
+          <span class="text-muted-foreground">{{ t('丢包') }}</span>
           <span class="text-right" :class="item.lossToneClass">{{ item.loss }}</span>
         </button>
       </div>
     </template>
     <template v-else>
       <div v-for="item in rows" :key="item.id" :data-three-net-task="item.id === 'summary' ? undefined : item.id" class="grid grid-cols-2 gap-1.5">
-        <button v-for="metric in (['latency', 'loss'] as const)" :key="metric" type="button" class="group/panel flex min-w-0 flex-col rounded-lg bg-slate-500/5" :title="metric === 'latency' ? '最近一小时窗口平均延迟' : '最近一小时窗口丢包率'" :class="[app.nodeCardSize === 'mini' ? 'p-1 gap-1 h-7' : 'p-2 gap-1.5', app.nodeCardSize === 'large' ? 'h-14' : app.nodeCardSize === 'comfortable' ? 'h-12' : app.nodeCardSize === 'mini' ? 'h-7' : 'h-11']" @click="emit('open')">
-          <span class="flex w-full justify-between text-[11px] leading-none"><span class="min-w-0 truncate text-muted-foreground">{{ metric === 'latency' ? item.label : '丢包' }}</span><span class="font-medium tabular-nums">{{ item[metric] }}</span></span>
+        <button v-for="metric in (['latency', 'loss'] as const)" :key="metric" type="button" class="group/panel flex min-w-0 flex-col rounded-lg bg-slate-500/5" :title="metric === 'latency' ? t('最近一小时窗口平均延迟') : t('最近一小时窗口丢包率')" :class="[app.nodeCardSize === 'mini' ? 'p-1 gap-1 h-7' : 'p-2 gap-1.5', app.nodeCardSize === 'large' ? 'h-14' : app.nodeCardSize === 'comfortable' ? 'h-12' : app.nodeCardSize === 'mini' ? 'h-7' : 'h-11']" @click="emit('open')">
+          <span class="flex w-full justify-between text-[11px] leading-none"><span class="min-w-0 truncate text-muted-foreground">{{ metric === 'latency' ? item.label : t('丢包') }}</span><span class="font-medium tabular-nums">{{ item[metric] }}</span></span>
           <span :data-node-ping-bars="item.id === 'summary' ? metric : `task-${item.id}-${metric}`" class="grid min-h-0 w-full flex-1 gap-px" :style="{ gridTemplateColumns: `repeat(${item.stats.history.length || 20}, minmax(0, 1fr))` }">
-            <DataTooltip v-for="(point, index) in item.stats.history.length ? item.stats.history : Array.from({ length: 20 }, () => ({ time: '', latency: null, loss: null }))" :key="index" :content="`${point.time ? formatDateTime(point.time, 'HH:mm:ss') : ''}\n${point[metric] === null ? '无采样数据' : metric === 'latency' ? `${Math.round(point.latency!)} ms` : `${point.loss!.toFixed(1)}%`}`" placement="top" class="h-full w-full">
+            <DataTooltip v-for="(point, index) in item.stats.history.length ? item.stats.history : Array.from({ length: 20 }, () => ({ time: '', latency: null, loss: null }))" :key="index" :content="`${point.time ? formatDateTime(point.time, 'HH:mm:ss') : ''}\n${point[metric] === null ? t('无采样数据') : metric === 'latency' ? `${Math.round(point.latency!)} ms` : `${point.loss!.toFixed(1)}%`}`" placement="top" class="h-full w-full">
               <span class="block h-full w-full rounded-[1px]" :class="point[metric] === null ? 'bg-muted-foreground/15' : metric === 'latency' ? getLatencyToneClass(point.latency!) : getLossToneClass(point.loss!)" />
             </DataTooltip>
           </span>

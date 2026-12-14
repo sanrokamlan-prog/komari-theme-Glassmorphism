@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { t } from '@/i18n'
 
 /** 字节单位常量 */
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'] as const
@@ -188,7 +189,7 @@ export function getUptimeDays(seconds: number | null | undefined): number {
  */
 export function formatUptime(seconds: number): string {
   if (!seconds || seconds <= 0)
-    return '0 秒'
+    return t('0 秒')
 
   const parts: string[] = []
   let remaining = seconds
@@ -196,12 +197,12 @@ export function formatUptime(seconds: number): string {
   for (const { value, label } of TIME_UNITS) {
     const amount = Math.floor(remaining / value)
     if (amount > 0) {
-      parts.push(`${amount} ${label}`)
+      parts.push(`${amount} ${t(label)}`)
       remaining %= value
     }
   }
 
-  return parts.length > 0 ? parts.join(' ') : '0 秒'
+  return parts.length > 0 ? parts.join(' ') : t('0 秒')
 }
 
 /**
@@ -218,7 +219,7 @@ export function formatUptimeWithFormat(seconds: number, format: UptimeFormat = '
   const maxUnitIndex = FORMAT_MAX_UNIT_INDEX_MAP[format]
   const normalizedSeconds = Number(seconds)
   if (!Number.isFinite(normalizedSeconds) || normalizedSeconds <= 0)
-    return '0 秒'
+    return t('0 秒')
 
   const parts: string[] = []
   let remaining = Math.floor(normalizedSeconds)
@@ -230,7 +231,7 @@ export function formatUptimeWithFormat(seconds: number, format: UptimeFormat = '
     const { value, label } = unit
     const amount = Math.floor(remaining / value)
     if (amount > 0) {
-      parts.push(`${amount} ${label}`)
+      parts.push(`${amount} ${t(label)}`)
       remaining %= value
     }
     // 达到最大单位索引时停止
@@ -241,7 +242,7 @@ export function formatUptimeWithFormat(seconds: number, format: UptimeFormat = '
 
   // 如果没有任何单位有值，显示"不足 1 X"
   if (parts.length === 0)
-    return `不足 1 ${TIME_UNITS[maxUnitIndex]?.label ?? '秒'}`
+    return t('不足 1 {unit}', { unit: t(TIME_UNITS[maxUnitIndex]?.label ?? '秒') })
 
   return parts.join(' ')
 }

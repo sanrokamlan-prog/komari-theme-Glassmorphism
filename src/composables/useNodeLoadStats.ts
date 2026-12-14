@@ -3,6 +3,7 @@ import type { PermissionKey } from '@/services/auth.service'
 import type { StatusRecord } from '@/utils/rpc'
 import { computed, onScopeDispose, ref, shallowRef, toValue, watch } from 'vue'
 import { LOAD_CONFIG, LOAD_RECORD_MAX_COUNT } from '@/constants/load'
+import { t } from '@/i18n'
 import { abortLoadRecords, abortNodeLoadRecords, buildRecordsByClient, loadLoadRecords, loadNodeLoadRecords } from '@/services/history.service'
 import { analyzeDiskPrediction, buildDiskPrediction } from '@/services/prediction.service'
 import { useAppStore } from '@/stores/app'
@@ -147,7 +148,7 @@ async function loadSharedLoadRecords(entry: SharedLoadRecordsEntry, hours: numbe
 
       entry.fullLoadUnavailable = true
       entry.fullLoadRetryAt = Date.now() + LOAD_RECORD_REFRESH_INTERVAL_MS
-      entry.error.value = err instanceof Error ? err.message : '获取负载历史失败'
+      entry.error.value = err instanceof Error ? err.message : t('获取负载历史失败')
     }
     finally {
       entry.loading.value = false
@@ -230,7 +231,7 @@ export function useNodeLoadStats(
 ) {
   const appStore = useAppStore()
   const loading = ref(false)
-  const error = ref<string | null>(null)
+  const error = ref<(() => string) | null>(null)
   const recordsAllowed = ref(false)
 
   const resolved = computed(() => {
@@ -351,7 +352,7 @@ export function useNodeLoadStats(
       }
       catch (err) {
         if (!cancelled)
-          error.value = err instanceof Error ? err.message : '获取负载历史失败'
+          error.value = () => err instanceof Error ? err.message : t('获取负载历史失败')
       }
       finally {
         if (!cancelled)
@@ -364,7 +365,7 @@ export function useNodeLoadStats(
   return {
     records,
     loading,
-    error,
+    error: computed(() => error.value?.() ?? null),
     diskPrediction,
     diskPredictionState,
     hasData: computed(() => records.value.length > 0),

@@ -1,4 +1,5 @@
 import type { NodeData } from '@/stores/nodes'
+import { locale, t } from '@/i18n'
 import { isFreeNode } from '@/utils/tagHelper'
 
 export type CurrencyCode = 'CNY' | 'USD' | 'HKD' | 'EUR' | 'GBP' | 'JPY' | 'RUB' | 'CHF' | 'INR' | 'VND' | 'THB' | 'CAD'
@@ -358,7 +359,7 @@ export function formatFinanceAmount(amount: number, currency: CurrencyCode): {
   value: string
 } {
   const safeAmount = Number.isFinite(amount) ? amount : 0
-  const value = new Intl.NumberFormat('zh-CN', {
+  const value = new Intl.NumberFormat(locale.value, {
     maximumFractionDigits: 2,
     minimumFractionDigits: Math.abs(safeAmount) < 100000 ? 2 : 0,
     notation: Math.abs(safeAmount) >= 100000 ? 'compact' : 'standard',
@@ -446,7 +447,7 @@ async function fetchExchangeRates(): Promise<ExchangeRates | null> {
         return rates
     }
     catch (error) {
-      console.warn(`获取汇率失败: ${api.url}`, error)
+      console.warn(t('获取汇率失败: {url}', { url: api.url }), error)
     }
   }
 

@@ -1,3 +1,6 @@
+import { computed } from 'vue'
+import { locale, t } from '@/i18n'
+
 export interface ProviderInfo {
   name: string
   icon: string
@@ -125,12 +128,23 @@ const ASN_PROVIDER_DB: Record<string, ProviderInfo> = {
   AS212027: { name: 'YxVM', icon: 'tabler:server' },
 }
 
-const SOURCE_LABELS: Record<ProviderMatchSource, string> = {
+const SOURCE_LABELS = {
   'custom-alias': '自定义别名',
   'metadata': '节点名称 / 备注 / 标签',
   'asn': 'ASN 映射',
   'org': 'IP 组织名',
   'fallback-org': '原始组织名',
+} as const
+
+function providerName(match: ProviderMatch): string {
+  if (locale.value === 'en-US' && (match.source === 'metadata' || match.source === 'org')) {
+    switch (match.name) {
+      case '腾讯云': return 'Tencent Cloud'
+      case '阿里云': return 'Alibaba Cloud'
+      case '华为云': return 'Huawei Cloud'
+    }
+  }
+  return match.name
 }
 
 interface NormalizedText {
@@ -254,7 +268,7 @@ export function cleanProviderOrg(org: string): string {
 }
 
 export function providerSourceLabel(source: ProviderMatchSource): string {
-  return SOURCE_LABELS[source]
+  return t(SOURCE_LABELS[source])
 }
 
 export function resolveProviderInfo(input: ProviderResolveInput): ProviderResolveResult | null {
@@ -283,26 +297,31 @@ export function resolveProviderInfo(input: ProviderResolveInput): ProviderResolv
   }
 
   const shouldShowNetwork = seller && network && !isSameProvider(seller, network)
-  const displayName = shouldShowNetwork ? `${seller.name} / ${network.name}` : primary.name
-  const tooltipLines: string[] = []
-
-  if (seller) {
-    tooltipLines.push(`商家：${seller.name}`)
-    tooltipLines.push(`来源：${providerSourceLabel(seller.source)}${seller.matched ? `（${seller.matched}）` : ''}`)
-  }
-  if (network && (!seller || shouldShowNetwork))
-    tooltipLines.push(`网络：${network.name}`)
-  if (input.asn)
-    tooltipLines.push(`ASN：${input.asn}`)
-  if (input.org)
-    tooltipLines.push(`Org：${cleanProviderOrg(input.org)}`)
+  // Keep the cached match independent of language and localize only the displayed fields.
+  const tooltipLines = computed(() => {
+    const lines: string[] = []
+    if (seller) {
+      lines.push(t('商家：{name}', { name: providerName(seller) }))
+      const match = seller.matched ? t('（{match}）', { match: seller.matched }) : ''
+      lines.push(t('来源：{source}', { source: providerSourceLabel(seller.source) + match }))
+    }
+    if (network && (!seller || shouldShowNetwork))
+      lines.push(t('网络：{name}', { name: providerName(network) }))
+    if (input.asn)
+      lines.push(t('ASN：{asn}', { asn: input.asn }))
+    if (input.org)
+      lines.push(t('Org：{org}', { org: cleanProviderOrg(input.org) }))
+    return lines
+  })
 
   const result = {
     primary,
     seller: seller ?? undefined,
     network: network ?? undefined,
-    displayName,
-    tooltipLines,
+    get displayName() {
+      return shouldShowNetwork ? `${providerName(seller)} / ${providerName(network)}` : providerName(primary)
+    },
+    get tooltipLines() { return tooltipLines.value },
   }
   setBoundedCacheValue(resolveCache, cacheKey, result, RESOLVE_CACHE_LIMIT)
   return result

@@ -1,4 +1,5 @@
 import type { NodeData } from '@/stores/nodes'
+import { t } from '@/i18n'
 import { getDaysUntilExpired } from '@/utils/tagHelper'
 
 export interface TopNodeMetric {
@@ -73,9 +74,9 @@ export function getHighLoadMetrics(node: NodeData, threshold: number): HighLoadM
   if (cpu >= safeThreshold)
     metrics.push({ key: 'cpu', label: 'CPU', percentage: cpu })
   if (memory >= safeThreshold)
-    metrics.push({ key: 'memory', label: '内存', percentage: memory })
+    metrics.push({ key: 'memory', label: t('内存'), percentage: memory })
   if (disk >= safeThreshold)
-    metrics.push({ key: 'disk', label: '硬盘', percentage: disk })
+    metrics.push({ key: 'disk', label: t('硬盘'), percentage: disk })
 
   return metrics
 }

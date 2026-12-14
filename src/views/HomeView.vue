@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useVisitorAudit } from '@/composables/useVisitorAudit'
 import { UI_CONFIG } from '@/constants/ui'
+import { t } from '@/i18n'
 import { useAppStore } from '@/stores/app'
 import { useNodesStore } from '@/stores/nodes'
 import * as financeHelper from '@/utils/financeHelper'
@@ -99,29 +100,29 @@ const homeToolPermissionMap: Record<PrivateHomeToolKey, PermissionKey> = {
   auditLog: 'auditLog',
 }
 
-const quickControlDefinitions: Record<HomeQuickControlKey, QuickControlOption> = {
-  favorite: { key: 'favorite', label: '收藏', icon: 'tabler:star' },
-  monthlyCost: { key: 'monthlyCost', label: '月成本', icon: 'tabler:calendar-dollar' },
-  totalTraffic: { key: 'totalTraffic', label: '总流量', icon: 'tabler:database' },
-  upload: { key: 'upload', label: '上行', icon: 'tabler:chevron-up' },
-  download: { key: 'download', label: '下行', icon: 'tabler:chevron-down' },
-  peak: { key: 'peak', label: '峰值', icon: 'tabler:activity' },
-  offline: { key: 'offline', label: '离线', icon: 'tabler:plug-connected-x' },
-  highLoad: { key: 'highLoad', label: '高负载', icon: 'tabler:alert-triangle' },
-  expiring: { key: 'expiring', label: '即将到期', icon: 'tabler:calendar-exclamation' },
-}
+const quickControlDefinitions = computed<Record<HomeQuickControlKey, QuickControlOption>>(() => ({
+  favorite: { key: 'favorite', label: t('收藏'), icon: 'tabler:star' },
+  monthlyCost: { key: 'monthlyCost', label: t('月成本'), icon: 'tabler:calendar-dollar' },
+  totalTraffic: { key: 'totalTraffic', label: t('总流量'), icon: 'tabler:database' },
+  upload: { key: 'upload', label: t('上行'), icon: 'tabler:chevron-up' },
+  download: { key: 'download', label: t('下行'), icon: 'tabler:chevron-down' },
+  peak: { key: 'peak', label: t('峰值'), icon: 'tabler:activity' },
+  offline: { key: 'offline', label: t('离线'), icon: 'tabler:plug-connected-x' },
+  highLoad: { key: 'highLoad', label: t('高负载'), icon: 'tabler:alert-triangle' },
+  expiring: { key: 'expiring', label: t('即将到期'), icon: 'tabler:calendar-exclamation' },
+}))
 
 const homeTools = computed<HomeToolOption[]>(() => {
   if (!appStore.homeToolsEnabled)
     return []
 
   const tools: HomeToolOption[] = [
-    { key: 'nodeCompare', label: '对比', icon: 'tabler:columns-3', description: '最多四台节点实时横向对比' },
+    { key: 'nodeCompare', label: t('对比'), icon: 'tabler:columns-3', description: t('最多四台节点实时横向对比') },
   ]
   if (!appStore.privateFeaturesAllowed)
     return tools
 
-  return [...tools, { key: 'topology', label: '拓扑', icon: 'tabler:route', description: 'ASN / BGP / 上游根因' }, { key: 'providerValue', label: '性价比', icon: 'tabler:scale', description: '单机资源成本对比' }, { key: 'healthSummary', label: '健康', icon: 'tabler:heartbeat', description: '日周月历史健康概览' }, { key: 'snapshotExport', label: '导出', icon: 'tabler:download', description: 'CSV / JSON 数据快照' }, { key: 'auditLog', label: '日志', icon: 'tabler:list-details', description: '管理员操作审计日志' }]
+  return [...tools, { key: 'topology', label: t('拓扑'), icon: 'tabler:route', description: t('ASN / BGP / 上游根因') }, { key: 'providerValue', label: t('性价比'), icon: 'tabler:scale', description: t('单机资源成本对比') }, { key: 'healthSummary', label: t('健康'), icon: 'tabler:heartbeat', description: t('日周月历史健康概览') }, { key: 'snapshotExport', label: t('导出'), icon: 'tabler:download', description: t('CSV / JSON 数据快照') }, { key: 'auditLog', label: t('日志'), icon: 'tabler:list-details', description: t('管理员操作审计日志') }]
 })
 
 const updateDebouncedSearch = useDebounceFn((value: string) => {
@@ -133,12 +134,12 @@ watch(searchText, (value) => {
 })
 
 const groups = computed(() => [
-  { tab: '全部节点', name: 'all', count: nodesStore.totalCount },
+  { tab: t('全部节点'), name: 'all', count: nodesStore.totalCount },
   ...nodesStore.groups.map(g => ({ tab: g, name: g, count: nodesStore.groupCounts.get(g) ?? 0 })),
 ])
 
 const quickControlKeys = computed<HomeQuickControlKey[]>(() => appStore.homeQuickControlOrder.filter(key => key !== 'monthlyCost'))
-const quickControls = computed(() => quickControlKeys.value.map(key => quickControlDefinitions[key]))
+const quickControls = computed(() => quickControlKeys.value.map(key => quickControlDefinitions.value[key]))
 const showQuickControls = computed(() => appStore.homeQuickControlsEnabled && quickControls.value.length > 0)
 
 watch(
@@ -314,10 +315,10 @@ const quickControlCounts = computed<Record<HomeQuickControlKey, number>>(() => {
 
 const emptyDescription = computed(() => {
   if (debouncedSearchText.value.trim())
-    return '没有匹配的节点'
+    return t('没有匹配的节点')
   if (activeQuickControl.value)
-    return '当前快捷筛选下暂无节点'
-  return '暂无节点'
+    return t('当前快捷筛选下暂无节点')
+  return t('暂无节点')
 })
 
 function focusSearchInput() {
@@ -411,7 +412,7 @@ async function toggleHomeTool(key: Exclude<HomeToolKey, 'nodes'>) {
     const granted = await appStore.requireLoginPermission(permission, { force: true })
     if (!granted) {
       activeHomeTool.value = 'nodes'
-      window.$message?.warning('登录状态已过期，请重新登录后使用高级工具。')
+      window.$message?.warning(t('登录状态已过期，请重新登录后使用高级工具。'))
       return
     }
   }
@@ -528,7 +529,7 @@ const nodeCardGridClass = computed(() => {
                     class="inline-flex h-6.5 flex-none shrink-0 items-center gap-1 rounded-sm px-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
                     :class="activeQuickControl === control.key ? 'bg-background text-selection shadow-sm' : ''"
                     :aria-pressed="activeQuickControl === control.key"
-                    :aria-label="`切换到${control.label}节点，${quickControlCounts[control.key] ?? 0} 台`"
+                    :aria-label="t('切换到{label}节点，{count} 台', { label: control.label, count: quickControlCounts[control.key] ?? 0 })"
                     @click="setQuickControl(control.key)"
                   >
                     <Icon :icon="control.icon" :width="12" :height="12" />
@@ -547,7 +548,7 @@ const nodeCardGridClass = computed(() => {
                   variant="ghost" size="icon"
                   class="size-7 rounded-sm text-muted-foreground shadow-none hover:bg-background/60"
                   :class="[activeHomeTool === tool.key ? '!text-selection !bg-background' : '']"
-                  :aria-label="`${tool.label}：${tool.description}`"
+                  :aria-label="t('{label}：{description}', { label: tool.label, description: tool.description })"
                   :aria-pressed="activeHomeTool === tool.key"
                   :title="tool.description"
                   @click="toggleHomeTool(tool.key)"
@@ -557,7 +558,7 @@ const nodeCardGridClass = computed(() => {
               </div>
 
               <Button
-                variant="outline" size="icon" aria-label="卡片视图"
+                variant="outline" size="icon" :aria-label="t('卡片视图')"
                 class="w-8 h-8 border-none bg-background/50 backdrop-blur-xs shadow-none hover:bg-background/60 rounded-md"
                 :class="[appStore.nodeViewMode === 'card' ? '!text-selection !bg-background' : '']"
                 @click="setNodeViewMode('card')"
@@ -565,7 +566,7 @@ const nodeCardGridClass = computed(() => {
                 <Icon icon="tabler:layout-grid" :width="14" :height="14" />
               </Button>
               <Button
-                variant="outline" size="icon" aria-label="列表视图"
+                variant="outline" size="icon" :aria-label="t('列表视图')"
                 class="w-8 h-8 border-none bg-background/50 backdrop-blur-xs shadow-none hover:bg-background/60 rounded-md"
                 :class="[appStore.nodeViewMode === 'list' ? '!text-selection !bg-background' : '']"
                 @click="setNodeViewMode('list')"
@@ -580,8 +581,8 @@ const nodeCardGridClass = computed(() => {
                 <button
                   v-if="!isSearchExpanded"
                   type="button"
-                  aria-label="展开搜索节点（快捷键 /）"
-                  title="搜索节点（支持地区、厂商、IP、规格、-排除、|或匹配；快捷键 /）"
+                  :aria-label="t('展开搜索节点（快捷键 /）')"
+                  :title="t('搜索节点（支持地区、厂商、IP、规格、-排除、|或匹配；快捷键 /）')"
                   class="flex size-8 items-center justify-center rounded-md bg-background/50 text-foreground backdrop-blur-xs transition-colors hover:bg-background/60"
                   @click="focusSearchInput"
                 >
@@ -590,8 +591,8 @@ const nodeCardGridClass = computed(() => {
                 <div v-else class="relative h-8 w-full">
                   <Input
                     v-model="searchText"
-                    placeholder="名称 / 地区 / 厂商 / IP / 2c 4g"
-                    aria-label="搜索节点"
+                    :placeholder="t('名称 / 地区 / 厂商 / IP / 2c 4g')"
+                    :aria-label="t('搜索节点')"
                     class="h-8 w-full rounded-md border-none bg-background/70 pl-7.5 shadow-none backdrop-blur-xs transition-colors placeholder:text-muted-foreground hover:!bg-background/80 focus:!bg-background/90 focus:!ring-slate-500/10"
                     :class="searchText ? 'pr-16' : 'pr-7'"
                     @focus="searchFocused = true"
@@ -611,7 +612,7 @@ const nodeCardGridClass = computed(() => {
                   <button
                     type="button"
                     class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-                    :aria-label="searchText ? '清空搜索' : '收起搜索'"
+                    :aria-label="searchText ? t('清空搜索') : t('收起搜索')"
                     @mousedown.prevent
                     @click="clearSearch"
                   >
@@ -623,7 +624,7 @@ const nodeCardGridClass = computed(() => {
           </div>
           <TabsContent v-for="g in groups" :key="g.name" :value="g.name" class="pointer-events-auto">
             <div v-if="activeHomeTool !== 'nodes'" class="mb-4 rounded-lg bg-background/50 px-3 py-2 text-sm text-muted-foreground">
-              {{ activeToolTitle }} · 当前分组：{{ g.tab }}（{{ groupNodeList.length }} 台）
+              {{ activeToolTitle }} · {{ t('当前分组：{group}（{count} 台）', { group: g.tab, count: groupNodeList.length }) }}
             </div>
             <NodeTopologyPanel v-if="activeHomeTool === 'topology'" :nodes="groupNodeList" />
             <NodeComparePanel v-else-if="activeHomeTool === 'nodeCompare'" :nodes="groupNodeList" />
