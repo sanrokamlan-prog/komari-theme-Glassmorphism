@@ -8,7 +8,7 @@
     "zh-CN": "为 Komari 提供毛玻璃风格的监控面板，支持节点卡片、地图和性能图表。",
     "en": "A glass-style monitoring dashboard for Komari with node cards, maps and performance charts."
   },
-  "version": "3.4.5",
+  "version": "3.5.0",
   "author": "sanrokamlan",
   "url": "https://github.com/sanrokamlan-prog/komari-theme-Glassmorphism",
   "preview": "preview.png",

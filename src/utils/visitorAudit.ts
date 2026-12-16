@@ -82,9 +82,9 @@ export function getVisitorEventMeta(event: string): VisitorEventMeta {
   return meta ? { label: t(meta.label), icon: meta.icon } : { label: event || t('tools.visitorEvent'), icon: 'tabler:activity' }
 }
 
-export function summarizeUserAgent(userAgent: string, localize = true): string {
+export function summarizeUserAgent(userAgent: string): string {
   if (!userAgent)
-    return localize ? t('tools.unknownClient') : 'tools.unknownClient'
+    return t('tools.unknownClient')
 
   const edgeVersion = EDGE_VERSION_REGEX.exec(userAgent)?.[1]
   const firefoxVersion = FIREFOX_VERSION_REGEX.exec(userAgent)?.[1]
@@ -96,7 +96,7 @@ export function summarizeUserAgent(userAgent: string, localize = true): string {
       ? `Firefox ${firefoxVersion}`
       : chromeVersion
         ? `Chrome ${chromeVersion}`
-        : safariVersion ? `Safari ${safariVersion}` : localize ? t('tools.otherBrowser') : 'tools.otherBrowser'
+        : safariVersion ? `Safari ${safariVersion}` : t('tools.otherBrowser')
   const system = ANDROID_REGEX.test(userAgent)
     ? 'Android'
     : IOS_REGEX.test(userAgent)
@@ -105,7 +105,7 @@ export function summarizeUserAgent(userAgent: string, localize = true): string {
         ? 'Windows'
         : MACOS_REGEX.test(userAgent)
           ? 'macOS'
-          : LINUX_REGEX.test(userAgent) ? 'Linux' : localize ? t('tools.unknownOs') : 'tools.unknownOs'
+          : LINUX_REGEX.test(userAgent) ? 'Linux' : t('tools.unknownOs')
   return `${browser} · ${system}`
 }
 

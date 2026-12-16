@@ -1,4 +1,3 @@
-import { computed } from 'vue'
 import { t } from '@/i18n'
 
 export interface ProviderInfo {
@@ -297,23 +296,8 @@ export function resolveProviderInfo(input: ProviderResolveInput): ProviderResolv
   }
 
   const shouldShowNetwork = seller && network && !isSameProvider(seller, network)
+  const cleanedOrg = input.org ? cleanProviderOrg(input.org) : ''
   // Keep the cached match independent of language and localize only the displayed fields.
-  const tooltipLines = computed(() => {
-    const lines: string[] = []
-    if (seller) {
-      lines.push(t('home.provider', { name: providerName(seller) }))
-      const match = seller.matched ? t('home.match', { match: seller.matched }) : ''
-      lines.push(t('home.source', { source: providerSourceLabel(seller.source) + match }))
-    }
-    if (network && (!seller || shouldShowNetwork))
-      lines.push(t('home.network', { name: providerName(network) }))
-    if (input.asn)
-      lines.push(t('home.asn', { asn: input.asn }))
-    if (input.org)
-      lines.push(t('home.org', { org: cleanProviderOrg(input.org) }))
-    return lines
-  })
-
   const result = {
     primary,
     seller: seller ?? undefined,
@@ -321,7 +305,21 @@ export function resolveProviderInfo(input: ProviderResolveInput): ProviderResolv
     get displayName() {
       return shouldShowNetwork ? `${providerName(seller)} / ${providerName(network)}` : providerName(primary)
     },
-    get tooltipLines() { return tooltipLines.value },
+    get tooltipLines() {
+      const lines: string[] = []
+      if (seller) {
+        lines.push(t('home.provider', { name: providerName(seller) }))
+        const match = seller.matched ? t('home.match', { match: seller.matched }) : ''
+        lines.push(t('home.source', { source: providerSourceLabel(seller.source) + match }))
+      }
+      if (network && (!seller || shouldShowNetwork))
+        lines.push(t('home.network', { name: providerName(network) }))
+      if (input.asn)
+        lines.push(t('home.asn', { asn: input.asn }))
+      if (cleanedOrg)
+        lines.push(t('home.org', { org: cleanedOrg }))
+      return lines
+    },
   }
   setBoundedCacheValue(resolveCache, cacheKey, result, RESOLVE_CACHE_LIMIT)
   return result

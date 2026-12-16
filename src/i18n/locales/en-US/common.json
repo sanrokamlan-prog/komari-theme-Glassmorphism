@@ -29,7 +29,7 @@
   "networkSpeed": "Network speed",
   "cumulativeTraffic": "Total traffic",
   "trafficQuota": "Traffic quota",
-  "nodeCount": "{count} node | Nodes: {count}",
+  "nodeCount": "{count} node | {count} nodes",
   "days": "{days} day | {days} days",
   "unlimitedTraffic": "Unlimited traffic",
   "remainingValue": "Remaining value",

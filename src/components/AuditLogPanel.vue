@@ -55,7 +55,7 @@ const visitorAuditStatus = computed(() => {
   return { icon: 'tabler:shield-check', tone: 'text-success', text: t('tools.auditEnabled') }
 })
 
-function buildAuditLogRow(log: AuditLogEntry, localize = true): AuditLogRow {
+function buildAuditLogRow(log: AuditLogEntry): AuditLogRow {
   const visitor = parseVisitorAuditMessage(log)
   const detail = visitor?.detail ?? {}
   const webRtc = detail.webrtc && typeof detail.webrtc === 'object' && !Array.isArray(detail.webrtc)
@@ -64,8 +64,8 @@ function buildAuditLogRow(log: AuditLogEntry, localize = true): AuditLogRow {
   return {
     log,
     visitor,
-    eventMeta: visitor && localize ? getVisitorEventMeta(visitor.event) : null,
-    userAgentSummary: visitor ? summarizeUserAgent(visitor.userAgent, localize) : '',
+    eventMeta: visitor ? getVisitorEventMeta(visitor.event) : null,
+    userAgentSummary: visitor ? summarizeUserAgent(visitor.userAgent) : '',
     detailText: visitor ? formatVisitorDetail(detail) : '',
     sessionId: typeof detail.session_id === 'string' ? detail.session_id : '',
     fingerprintId: typeof detail.fingerprint_id === 'string' ? detail.fingerprint_id : '',
@@ -73,7 +73,7 @@ function buildAuditLogRow(log: AuditLogEntry, localize = true): AuditLogRow {
   }
 }
 
-const rows = computed<AuditLogRow[]>(() => logs.value.map(log => buildAuditLogRow(log)))
+const rows = computed<AuditLogRow[]>(() => logs.value.map(buildAuditLogRow))
 
 const auditCsvColumns = computed<Array<SnapshotCsvColumn<AuditLogRow>>>(() => [
   { label: t('exports.logId'), value: row => row.log.id },
@@ -211,7 +211,7 @@ async function exportAudit(format: 'json' | 'csv'): Promise<void> {
   exporting.value = format
   try {
     const exportLogs = await loadAllFilteredLogs(exportView)
-    const exportRows = exportLogs.map(log => buildAuditLogRow(log, false))
+    const exportRows = exportLogs.map(buildAuditLogRow)
     const timestamp = Date.now()
     const filterName = exportView === 'visitor' ? 'visitor' : 'all'
 
