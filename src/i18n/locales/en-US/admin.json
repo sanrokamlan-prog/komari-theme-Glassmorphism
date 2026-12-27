@@ -91,6 +91,10 @@
       "name": "Color vision support",
       "help": "Choose Color Vision Friendly to distinguish charts and statuses with line styles, patterns, text and icons as well as color."
     },
+    "mobileHomeCardOpacity": {
+      "name": "Mobile dashboard card background strength",
+      "help": "Enter 0–100. At 100, cards use the palette’s original background. Lower values show more of the page background through the dashboard overview and node cards on touch-first devices."
+    },
     "glassCustomColors": {
       "name": "Custom glass colors (JSON)",
       "help": "Use lightCard/darkCard for cards, lightControl/darkControl for controls, lightText/darkText for primary text, lightMutedText/darkMutedText for secondary text and lightBorder/darkBorder for borders. Enter colors as #RRGGBB or #RRGGBBAA."

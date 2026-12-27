@@ -298,7 +298,8 @@ html.legacy-webkit [data-slot='card'] {
 .bg-card,
 [data-slot='card'] {
   /* Keep the glass effect, but avoid making every card an overly expensive compositing layer. */
-  background-color: var(--glass-light-card, rgb(241 245 249 / 0.74)) !important;
+  --card-resting-background: var(--glass-light-card, rgb(241 245 249 / 0.74));
+  background-color: var(--card-resting-background) !important;
   border: 1px solid var(--glass-light-border, rgb(226 232 240 / 0.68)) !important;
   backdrop-filter: blur(14px) saturate(145%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(145%) !important;
@@ -318,7 +319,8 @@ html.legacy-webkit [data-slot='card'] {
 .dark .bg-card,
 .dark [data-slot='card'] {
   /* Dark mode: keep a translucent glass feel while improving foreground contrast */
-  background-color: var(--glass-dark-card, rgb(10 14 22 / 0.82)) !important;
+  --card-resting-background: var(--glass-dark-card, rgb(10 14 22 / 0.82));
+  background-color: var(--card-resting-background) !important;
   border: 1px solid var(--glass-dark-border, rgb(255 255 255 / 0.18)) !important;
   box-shadow: var(--glass-dark-shadow, 0 8px 30px rgb(0 0 0 / 0.48)) !important;
 }
@@ -447,7 +449,8 @@ header {
   .node-card,
   .bg-card,
   [data-slot='card'] {
-    background-color: color-mix(in srgb, var(--glass-light-card, #f1f5f9) 88%, rgb(226 232 240)) !important;
+    --card-resting-background: color-mix(in srgb, var(--glass-light-card, #f1f5f9) 88%, rgb(226 232 240));
+    background-color: var(--card-resting-background) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -461,7 +464,8 @@ header {
   .dark .node-card,
   .dark .bg-card,
   .dark [data-slot='card'] {
-    background-color: color-mix(in srgb, var(--glass-dark-card, #0f0f19) 92%, black) !important;
+    --card-resting-background: color-mix(in srgb, var(--glass-dark-card, #0f0f19) 92%, black);
+    background-color: var(--card-resting-background) !important;
   }
 
   .dark .node-card:hover,
@@ -490,5 +494,21 @@ header {
 
   .dark .bg-background {
     background-color: rgb(20 20 35 / 0.86) !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .home-view .home-overview-card {
+    /* Match the overview cards’ bg-background/50 surface. */
+    --card-resting-background: color-mix(in oklab, var(--color-background) 50%, transparent);
+  }
+
+  /* A tap can leave :hover active. Use the resting palette color on these cards. */
+  html:not(.legacy-webkit) .home-view :is(.node-card, .home-overview-card) {
+    background-color: color-mix(
+      in srgb,
+      var(--card-resting-background) var(--mobile-home-card-opacity, 100%),
+      transparent
+    ) !important;
   }
 }

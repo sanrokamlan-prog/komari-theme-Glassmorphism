@@ -951,6 +951,8 @@ const useAppStore = defineStore('app', () => {
 
   const glassCustomColors = computed<GlassCustomColors>(() => parseGlassCustomColors(themeSettings.value))
 
+  const mobileHomeCardOpacity = computed(() => readNumberSetting(themeSettings.value, 'mobileHomeCardOpacity', 100, 0, 100))
+
   const colorVisionMode = computed<ColorVisionMode>(() => themePresets.colorVisionMode.parse(themeSettings.value.colorVisionMode))
 
   const colorVisionFriendly = computed<boolean>(() => colorVisionMode.value === 'accessible')
@@ -1213,6 +1215,7 @@ const useAppStore = defineStore('app', () => {
     homeAdvancedToolsVisible,
     glassColorPreset,
     glassCustomColors,
+    mobileHomeCardOpacity,
     colorVisionMode,
     colorVisionFriendly,
     visitorAuditSupported,

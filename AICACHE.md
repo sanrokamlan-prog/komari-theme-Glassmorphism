@@ -12,6 +12,10 @@
 
 ## 当前任务
 
+- 状态：done，M4 触屏首页卡片背景；基于 origin/main e34472f，在独立工作树 G:/komari-theme-Glassmorphism-mobile-cards 的 codex/mobile-home-card-glass 分支完成。
+- 根因与实现：默认翡翠节点卡片底色约 74% / 85%，详情指标卡为 50%；触屏点按能停留在更实的悬停色，Chromium 首页入场动画正向填充还会影响背景模糊。触屏保留静止底色并在入场后退出动画填充，主题设置新增 mobileHomeCardOpacity，按 0–100 比例调首页总览及节点卡片。默认 100，范围限定为触屏优先设备，保留旧 WebKit 回退。
+- 验证：lint、i18n:check、build、diff --check；Chromium 新回归 4/4 和现有相关用例 5/5；桌面 WebKit 模拟触屏验证点按、首页与详情往返和旧版回退。包内配置中英文齐全，默认 100，保留 3.5.0 版本和顶层目录契约。试用包在独立工作树根目录，文件名带本地提交短 SHA。
+
 - 状态：in-progress，2026-10-29 评估与处理最新 Issue #63 / #64；M4 链接与统计展示，M3 地理查询异步失效，M6 回归与发布验证。
 - 计划：#63 后台使用原生链接；地理查询按配置顺序回退、缓存隔离与过期请求失效、城市分组避免非英文名称冲突；#64 三网显示最近一小时窗口平均值并明确口径。验证后发布并回复。
 - 初始状态：HEAD / origin/main = d68e4e1；保留原有 AICACHE 修改、5 张 docs 图片删除及 output/tmp。gh auth status 被自动审批策略拒绝，不判断凭据失效；公开 REST 及 git fetch 可用。

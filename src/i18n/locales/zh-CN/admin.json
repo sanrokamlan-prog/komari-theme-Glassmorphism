@@ -91,6 +91,10 @@
       "name": "色觉辅助配色",
       "help": "Standard（标准）、Color Vision Friendly（色觉友好）。色觉友好模式通过线型、纹理、文字和图标辅助区分图表和状态。"
     },
+    "mobileHomeCardOpacity": {
+      "name": "手机首页卡片底色比例",
+      "help": "范围 0–100。100 使用配色方案的原有底色，数值越小背景越透。适用于以触屏为主的设备上的首页总览卡和节点卡片。"
+    },
     "glassCustomColors": {
       "name": "自定义毛玻璃颜色 JSON",
       "help": "lightCard/darkCard=卡片； lightControl/darkControl=控制条； lightText/darkText=主文字； lightMutedText/darkMutedText=次文字； lightBorder/darkBorder=边框。支持 #RRGGBB 和 #RRGGBBAA。"

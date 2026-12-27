@@ -481,7 +481,11 @@ const nodeCardGridClass = computed(() => {
 </script>
 
 <template>
-  <div class="home-view" :class="!appStore.disablePageAnimation && 'home-view--motion'">
+  <div
+    class="home-view"
+    :class="!appStore.disablePageAnimation && 'home-view--motion'"
+    :style="{ '--mobile-home-card-opacity': `${appStore.mobileHomeCardOpacity}%` }"
+  >
     <div v-if="appStore.alertEnabled && appStore.alertContent" class="alert px-4">
       <Alert class="border-none bg-background/60 backdrop-blur-xs rounded-md">
         <AlertTitle v-if="appStore.alertTitle">
@@ -690,6 +694,13 @@ const nodeCardGridClass = computed(() => {
 <style scoped>
 .home-view--motion {
   animation: home-view-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .home-view--motion {
+    /* Release the backdrop root when the opacity animation finishes. */
+    animation-fill-mode: backwards;
+  }
 }
 
 @keyframes home-view-enter {
