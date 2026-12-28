@@ -434,7 +434,7 @@ Komari Admin reads the settings from [`komari-theme.json`](komari-theme.json). Y
 | Node detail charts                   | 12 chart types, 10 options including Custom and Advanced JSON, GPU charts, and custom keys                                                       |
 | Custom background                    | Light and dark mode URLs, images or videos, blur, and overlays                                                                                   |
 
-Under **Theme settings → 02 · Dashboard layout → Mobile dashboard card background strength**, adjust the overview and node cards on touch-first devices. The default of `100` uses the palette’s original background. Try `80` to show more of the page background.
+Under **Theme settings → 02 · Dashboard layout → Mobile dashboard card background strength**, adjust the overview and node cards on touch-first devices. Lower values reduce the card tint and backdrop blur. The default of `100` keeps the original effect, and `0` clears both.
 
 ---
 

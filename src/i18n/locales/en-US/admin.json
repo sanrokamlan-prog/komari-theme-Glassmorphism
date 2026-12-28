@@ -93,7 +93,7 @@
     },
     "mobileHomeCardOpacity": {
       "name": "Mobile dashboard card background strength",
-      "help": "Enter 0–100. At 100, cards use the palette’s original background. Lower values show more of the page background through the dashboard overview and node cards on touch-first devices."
+      "help": "Enter 0–100. At 100, cards keep their original tint and blur. Lower values reduce both. At 0, the dashboard overview and node cards on touch-first devices have no tint or blur."
     },
     "glassCustomColors": {
       "name": "Custom glass colors (JSON)",

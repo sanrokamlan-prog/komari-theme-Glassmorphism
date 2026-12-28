@@ -12,6 +12,12 @@
 
 ## 当前任务
 
+- 状态：本地修复完成，等待真机复测。Issue #67 第二轮（M4），基于首包提交 41d292b，在独立工作树 G:/komari-theme-Glassmorphism-mobile-cards 完成。
+- 复现：旧试用包手机总览卡调到 0 后，Chromium 实测仍有 blur(8px)。首页节点卡在源码中的滤镜为 blur(14px) saturate(145%)，离线遮罩另有 2px 模糊。
+- 修复：复用 mobileHomeCardOpacity（默认 100），在支持现代样式的触屏浏览器按比例缩放首页总览、节点及离线遮罩的底色和模糊。0 清除三处底色和滤镜，保留卡片文字与离线标记。旧 WebKit 仍可在 0 清除，非零保留兼容回退。桌面和详情样式沿用原有规则。
+- 验证：lint、i18n:check（两种语言 795 条）、build、diff --check 通过。Chrome 共 11 项相关回归通过。WebKit 26.5 用 iPhone 13 配置模拟，在明暗模式核对 0、80、旧版回退样式以及 0 时总览卡空白区域的壁纸像素。
+- 交接：提交后重建 3.5.0 试用包，取独立工作树根目录中带本地提交短 SHA 的 ZIP。GitHub 评论里的 41d292b 附件是首包，真机复测后再考虑正式发版。
+
 - 状态：done，M4 触屏首页卡片背景；基于 origin/main e34472f，在独立工作树 G:/komari-theme-Glassmorphism-mobile-cards 的 codex/mobile-home-card-glass 分支完成。
 - 根因与实现：默认翡翠节点卡片底色约 74% / 85%，详情指标卡为 50%；触屏点按能停留在更实的悬停色，Chromium 首页入场动画正向填充还会影响背景模糊。触屏保留静止底色并在入场后退出动画填充，主题设置新增 mobileHomeCardOpacity，按 0–100 比例调首页总览及节点卡片。默认 100，范围限定为触屏优先设备，保留旧 WebKit 回退。
 - 验证：lint、i18n:check、build、diff --check；Chromium 新回归 4/4 和现有相关用例 5/5；桌面 WebKit 模拟触屏验证点按、首页与详情往返和旧版回退。包内配置中英文齐全，默认 100，保留 3.5.0 版本和顶层目录契约。试用包在独立工作树根目录，文件名带本地提交短 SHA。

@@ -18,6 +18,8 @@ test.describe('touch dashboard card transparency', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
   const scenarios = [
+    { name: 'light palette at zero', dark: false, strength: 0, nodeAlpha: 0, overviewAlpha: 0 },
+    { name: 'dark palette at zero', dark: true, strength: 0, nodeAlpha: 0, overviewAlpha: 0 },
     { name: 'light palette', dark: false, strength: 80, nodeAlpha: 151, overviewAlpha: 102 },
     { name: 'dark palette', dark: true, strength: 80, nodeAlpha: 174, overviewAlpha: 102 },
     { name: 'existing settings with no override', dark: true, strength: undefined, nodeAlpha: 217, overviewAlpha: 128 },
@@ -41,6 +43,19 @@ test.describe('touch dashboard card transparency', () => {
       expect(await cardBackgroundAlpha(nodeCard)).toBe(nodeAlpha)
       expect(await cardBackgroundAlpha(overviewCard) / 255).toBeCloseTo(overviewAlpha / 255, 2)
 
+      if (strength === 0) {
+        await expect(nodeCard).toHaveCSS('backdrop-filter', 'none')
+        await expect(overviewCard).toHaveCSS('backdrop-filter', 'none')
+        const offlineOverlay = page.locator('.node-card .node-card-offline-overlay').first()
+        await expect(offlineOverlay).toHaveCSS('backdrop-filter', 'none')
+        expect(await cardBackgroundAlpha(offlineOverlay)).toBe(0)
+      }
+      else {
+        const scale = (strength ?? 100) / 100
+        await expect(nodeCard).toHaveCSS('backdrop-filter', `blur(${Number((14 * scale).toFixed(2))}px) saturate(${1 + 0.45 * scale})`)
+        await expect(overviewCard).toHaveCSS('backdrop-filter', `blur(${8 * scale}px)`)
+      }
+
       await nodeCard.evaluate(element => element.addEventListener('click', event => event.stopImmediatePropagation(), { capture: true, once: true }))
       await nodeCard.tap({ position: { x: 12, y: 10 } })
       expect(await cardBackgroundAlpha(nodeCard)).toBe(nodeAlpha)
@@ -50,6 +65,7 @@ test.describe('touch dashboard card transparency', () => {
       const detailCard = page.locator('.instance-detail .group[class~="bg-background/50"]').first()
       await expect(detailCard).toBeVisible()
       expect(await cardBackgroundAlpha(detailCard) / 255).toBeCloseTo(0.5, 2)
+      await expect(detailCard).toHaveCSS('backdrop-filter', 'none')
     })
   }
 })
@@ -58,7 +74,7 @@ test('desktop dashboard cards keep the palette and hover styles', async ({ page 
   await installKomariFixture(page, {
     dark: true,
     hideEarth: true,
-    themeSettingsOverrides: { mobileHomeCardOpacity: 80 },
+    themeSettingsOverrides: { mobileHomeCardOpacity: 0 },
   })
   await page.goto('/')
   const nodeCard = page.locator('.node-card').first()

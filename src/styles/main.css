@@ -498,6 +498,15 @@ header {
 }
 
 @media (hover: none) and (pointer: coarse) {
+  @supports not (-moz-appearance: none) {
+    html:not(.legacy-webkit) .home-view .node-card {
+      --mobile-node-backdrop-filter: blur(calc(14px * var(--mobile-home-card-strength)))
+        saturate(calc(1 + 0.45 * var(--mobile-home-card-strength)));
+      -webkit-backdrop-filter: var(--mobile-node-backdrop-filter) !important;
+      backdrop-filter: var(--mobile-node-backdrop-filter) !important;
+    }
+  }
+
   .home-view .home-overview-card {
     /* Match the overview cards’ bg-background/50 surface. */
     --card-resting-background: color-mix(in oklab, var(--color-background) 50%, transparent);
@@ -507,8 +516,36 @@ header {
   html:not(.legacy-webkit) .home-view :is(.node-card, .home-overview-card) {
     background-color: color-mix(
       in srgb,
-      var(--card-resting-background) var(--mobile-home-card-opacity, 100%),
+      var(--card-resting-background) calc(100% * var(--mobile-home-card-strength)),
       transparent
     ) !important;
+  }
+
+  @media (width < 48rem) {
+    .home-view .home-overview-card {
+      -webkit-backdrop-filter: blur(calc(var(--blur-sm) * var(--mobile-home-card-strength)));
+      backdrop-filter: blur(calc(var(--blur-sm) * var(--mobile-home-card-strength)));
+    }
+  }
+
+  html:not(.legacy-webkit) .home-view .node-card-offline-overlay {
+    background-color: color-mix(
+      in srgb,
+      var(--node-offline-tint, white) calc(20% * var(--mobile-home-card-strength)),
+      transparent
+    );
+    -webkit-backdrop-filter: blur(calc(2px * var(--mobile-home-card-strength)));
+    backdrop-filter: blur(calc(2px * var(--mobile-home-card-strength)));
+  }
+
+  .dark .home-view .node-card-offline-overlay {
+    --node-offline-tint: black;
+  }
+
+  /* Removing the filter also releases its backdrop root when the wallpaper is fully visible. */
+  html .home-view[data-mobile-cards-clear] :is(.node-card, .home-overview-card, .node-card-offline-overlay) {
+    background-color: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }
