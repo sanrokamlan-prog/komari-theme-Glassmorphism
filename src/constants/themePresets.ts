@@ -28,6 +28,12 @@ export const themePresets = {
     ['default', 'Standard', '标准'],
     ['accessible', 'Color Vision Friendly', '色觉友好', 'colorblind'],
   ], 'default'),
+  mobileHomeCardPreset: preset([
+    ['default', 'Default', 'Default'],
+    ['detail', 'Detail', 'Detail'],
+    ['lightGlass', 'Light Glass', 'Light Glass'],
+    ['custom', 'Custom', 'Custom'],
+  ], 'default'),
   generalCardPreset: preset([
     ['official', 'Original', '官方'],
     ['basic', 'Basic', '基础'],

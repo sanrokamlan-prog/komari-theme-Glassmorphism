@@ -91,9 +91,17 @@
       "name": "Color vision support",
       "help": "Choose Color Vision Friendly to distinguish charts and statuses with line styles, patterns, text and icons as well as color."
     },
+    "mobileHomeCardPreset": {
+      "name": "Mobile dashboard card style",
+      "help": "Applies to overview and node cards on touch-first devices. Default keeps the desktop glass look. Detail matches the node detail cards with a 50% translucent surface and no blur. Light Glass uses 70% tint and light blur. Custom uses the opacity and blur percentages below."
+    },
     "mobileHomeCardOpacity": {
-      "name": "Mobile dashboard card background strength",
-      "help": "Enter 0–100. At 100, cards keep their original tint and blur. Lower values reduce both. At 0, the dashboard overview and node cards on touch-first devices have no tint or blur."
+      "name": "Mobile dashboard card opacity (%)",
+      "help": "Used when Mobile dashboard card style is Custom (0–100). Controls background tint opacity only: 100 keeps the palette background, 60–70 is close to the detail card surface, and 0 makes the background transparent."
+    },
+    "mobileHomeCardBlur": {
+      "name": "Mobile dashboard card blur (%)",
+      "help": "Used when Mobile dashboard card style is Custom (0–100). Controls backdrop blur only: 100 keeps the original glass blur, 0 disables blur so the background shows through sharply like the detail page, and 20–40 gives a light frost."
     },
     "glassCustomColors": {
       "name": "Custom glass colors (JSON)",

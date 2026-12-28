@@ -484,8 +484,13 @@ const nodeCardGridClass = computed(() => {
   <div
     class="home-view"
     :class="!appStore.disablePageAnimation && 'home-view--motion'"
-    :data-mobile-cards-clear="appStore.mobileHomeCardOpacity === 0 ? '' : undefined"
-    :style="{ '--mobile-home-card-strength': appStore.mobileHomeCardOpacity / 100 }"
+    :data-mobile-card-style="appStore.mobileHomeCardPreset"
+    :data-mobile-cards-opacity="appStore.mobileHomeCardOpacity === 0 ? 'clear' : undefined"
+    :data-mobile-cards-blur="appStore.mobileHomeCardBlur === 0 ? 'none' : undefined"
+    :style="{
+      '--mobile-home-card-opacity': appStore.mobileHomeCardOpacity / 100,
+      '--mobile-home-card-blur': appStore.mobileHomeCardBlur / 100,
+    }"
   >
     <div v-if="appStore.alertEnabled && appStore.alertContent" class="alert px-4">
       <Alert class="border-none bg-background/60 backdrop-blur-xs rounded-md">

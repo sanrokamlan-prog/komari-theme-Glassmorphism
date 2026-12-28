@@ -95,6 +95,7 @@ type RpcTransportMode = 'websocket' | 'http'
 type EarthRenderer = 'realistic' | 'cobe' | 'tiled'
 type GlassColorPreset = 'emerald' | 'soft' | 'contrast' | 'midnight' | 'custom'
 type ColorVisionMode = 'default' | 'accessible'
+export type MobileHomeCardPreset = 'default' | 'detail' | 'lightGlass' | 'custom'
 export type ChartDashboardCardKey
   = | 'cpu'
     | 'memory'
@@ -951,7 +952,36 @@ const useAppStore = defineStore('app', () => {
 
   const glassCustomColors = computed<GlassCustomColors>(() => parseGlassCustomColors(themeSettings.value))
 
-  const mobileHomeCardOpacity = computed(() => readNumberSetting(themeSettings.value, 'mobileHomeCardOpacity', 100, 0, 100))
+  const mobileHomeCardPreset = computed<MobileHomeCardPreset>(() => {
+    const settings = themeSettings.value
+    if (typeof settings.mobileHomeCardPreset === 'string' && settings.mobileHomeCardPreset.trim())
+      return themePresets.mobileHomeCardPreset.parse(settings.mobileHomeCardPreset)
+
+    if (typeof settings.mobileHomeCardOpacity === 'number' || typeof settings.mobileHomeCardBlur === 'number')
+      return 'custom'
+
+    return 'default'
+  })
+
+  const mobileHomeCardOpacity = computed<number>(() => {
+    const preset = mobileHomeCardPreset.value
+    if (preset === 'default' || preset === 'detail')
+      return 100
+    if (preset === 'lightGlass')
+      return 70
+    return readNumberSetting(themeSettings.value, 'mobileHomeCardOpacity', 100, 0, 100)
+  })
+
+  const mobileHomeCardBlur = computed<number>(() => {
+    const preset = mobileHomeCardPreset.value
+    if (preset === 'default')
+      return 100
+    if (preset === 'detail')
+      return 0
+    if (preset === 'lightGlass')
+      return 30
+    return readNumberSetting(themeSettings.value, 'mobileHomeCardBlur', 100, 0, 100)
+  })
 
   const colorVisionMode = computed<ColorVisionMode>(() => themePresets.colorVisionMode.parse(themeSettings.value.colorVisionMode))
 
@@ -1215,7 +1245,9 @@ const useAppStore = defineStore('app', () => {
     homeAdvancedToolsVisible,
     glassColorPreset,
     glassCustomColors,
+    mobileHomeCardPreset,
     mobileHomeCardOpacity,
+    mobileHomeCardBlur,
     colorVisionMode,
     colorVisionFriendly,
     visitorAuditSupported,

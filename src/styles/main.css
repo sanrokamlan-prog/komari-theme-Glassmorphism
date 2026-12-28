@@ -498,17 +498,13 @@ header {
 }
 
 @media (hover: none) and (pointer: coarse) {
-  @supports not (-moz-appearance: none) {
-    html:not(.legacy-webkit) .home-view .node-card {
-      --mobile-node-backdrop-filter: blur(calc(14px * var(--mobile-home-card-strength)))
-        saturate(calc(1 + 0.45 * var(--mobile-home-card-strength)));
-      -webkit-backdrop-filter: var(--mobile-node-backdrop-filter) !important;
-      backdrop-filter: var(--mobile-node-backdrop-filter) !important;
-    }
-  }
-
   .home-view .home-overview-card {
     /* Match the overview cards’ bg-background/50 surface. */
+    --card-resting-background: color-mix(in oklab, var(--color-background) 50%, transparent);
+  }
+
+  /* Detail preset matches node detail cards: 50% translucent surface, no backdrop blur. */
+  html:not(.legacy-webkit) .home-view[data-mobile-card-style='detail'] .node-card {
     --card-resting-background: color-mix(in oklab, var(--color-background) 50%, transparent);
   }
 
@@ -516,35 +512,47 @@ header {
   html:not(.legacy-webkit) .home-view :is(.node-card, .home-overview-card) {
     background-color: color-mix(
       in srgb,
-      var(--card-resting-background) calc(100% * var(--mobile-home-card-strength)),
+      var(--card-resting-background) calc(100% * var(--mobile-home-card-opacity, 1)),
       transparent
     ) !important;
   }
 
+  @supports not (-moz-appearance: none) {
+    html:not(.legacy-webkit) .home-view .node-card {
+      --mobile-node-backdrop-filter: blur(calc(14px * var(--mobile-home-card-blur, 1)))
+        saturate(calc(1 + 0.45 * var(--mobile-home-card-blur, 1)));
+      -webkit-backdrop-filter: var(--mobile-node-backdrop-filter) !important;
+      backdrop-filter: var(--mobile-node-backdrop-filter) !important;
+    }
+  }
+
   @media (width < 48rem) {
     .home-view .home-overview-card {
-      -webkit-backdrop-filter: blur(calc(var(--blur-sm) * var(--mobile-home-card-strength)));
-      backdrop-filter: blur(calc(var(--blur-sm) * var(--mobile-home-card-strength)));
+      -webkit-backdrop-filter: blur(calc(var(--blur-sm) * var(--mobile-home-card-blur, 1)));
+      backdrop-filter: blur(calc(var(--blur-sm) * var(--mobile-home-card-blur, 1)));
     }
   }
 
   html:not(.legacy-webkit) .home-view .node-card-offline-overlay {
     background-color: color-mix(
       in srgb,
-      var(--node-offline-tint, white) calc(20% * var(--mobile-home-card-strength)),
+      var(--node-offline-tint, white) calc(20% * var(--mobile-home-card-opacity, 1)),
       transparent
     );
-    -webkit-backdrop-filter: blur(calc(2px * var(--mobile-home-card-strength)));
-    backdrop-filter: blur(calc(2px * var(--mobile-home-card-strength)));
+    -webkit-backdrop-filter: blur(calc(2px * var(--mobile-home-card-blur, 1)));
+    backdrop-filter: blur(calc(2px * var(--mobile-home-card-blur, 1)));
   }
 
   .dark .home-view .node-card-offline-overlay {
     --node-offline-tint: black;
   }
 
-  /* Removing the filter also releases its backdrop root when the wallpaper is fully visible. */
-  html .home-view[data-mobile-cards-clear] :is(.node-card, .home-overview-card, .node-card-offline-overlay) {
+  html .home-view[data-mobile-cards-opacity='clear'] :is(.node-card, .home-overview-card, .node-card-offline-overlay) {
     background-color: transparent !important;
+  }
+
+  /* Removing the filter also releases its backdrop root when blur is disabled. */
+  html .home-view[data-mobile-cards-blur='none'] :is(.node-card, .home-overview-card, .node-card-offline-overlay) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }

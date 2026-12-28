@@ -61,7 +61,7 @@ For Komari 1.2.x, run `bun run build:legacy` and upload the ZIP file from `legac
 
 | Item            | Details                                                                                                                |
 | :-------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| Current version | **v3.5.0**                                                                                                             |
+| Current version | **v3.5.1**                                                                                                             |
 | Installation    | Import the theme ZIP file into an existing Komari Monitor instance.                                                    |
 | Appearance      | Frosted glass cards, dynamic backgrounds, and light and dark modes that can switch automatically based on Beijing time |
 | Data sources    | The theme uses the Metric Store when available and falls back to older APIs, including those in Komari 1.2.x.          |
@@ -69,6 +69,15 @@ For Komari 1.2.x, run `bun run build:legacy` and upload the ZIP file from `legac
 | Release file    | `komari-theme-Glassmorphism-build-<short-sha>.zip`                                                                     |
 
 > The v3 dashboard shows node metrics, Ping results, traffic, and costs in one place, with access to health summaries and other tools.
+
+---
+
+## 📡 v3.5.1 · Mobile dashboard card transparency presets and independent blur control
+
+[Release notes](https://github.com/sanrokamlan-prog/komari-theme-Glassmorphism/releases/tag/v3.5.1) · 2026-12-28 (UTC)
+
+- [#67](https://github.com/sanrokamlan-prog/komari-theme-Glassmorphism/issues/67) Added **Mobile dashboard card style** (`Default`, `Detail`, `Light Glass`, `Custom`) under **Theme settings → 02 · Dashboard layout**, with separate **opacity** and **blur** percentage fields (`0–100`). `Default` keeps the existing desktop glass appearance unchanged, `Detail` matches node detail cards (50% translucent surface with no blur), and `Custom` adjusts tint opacity and backdrop blur independently.
+- Prevented sticky `:hover` backgrounds after tapping cards on touch devices and released the mobile enter-animation backdrop root once the animation finishes.
 
 ---
 
@@ -434,7 +443,7 @@ Komari Admin reads the settings from [`komari-theme.json`](komari-theme.json). Y
 | Node detail charts                   | 12 chart types, 10 options including Custom and Advanced JSON, GPU charts, and custom keys                                                       |
 | Custom background                    | Light and dark mode URLs, images or videos, blur, and overlays                                                                                   |
 
-Under **Theme settings → 02 · Dashboard layout → Mobile dashboard card background strength**, adjust the overview and node cards on touch-first devices. Lower values reduce the card tint and backdrop blur. The default of `100` keeps the original effect, and `0` clears both.
+Under **Theme settings → 02 · Dashboard layout → Mobile dashboard card style**, adjust the overview and node cards on touch-first devices. `Default` keeps the desktop glass look, `Detail` matches the node detail cards (50% translucent surface with no blur), `Light Glass` uses 70% tint and light blur, and `Custom` lets you tune opacity and blur independently with the two percentage fields below.
 
 ---
 
